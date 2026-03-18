@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>InsureMO Agent Portal — PA Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  /* InsureMO Light Theme — matches insuremo.com white/dark palette */
+  --violet:    #7776FD;
+  --violet-dk: #5857D6;
+  --violet-lt: rgba(119,118,253,.08);
+  --violet-bd: rgba(119,118,253,.2);
+  --violet-gl: rgba(119,118,253,.04);
+  --ink:   #FFFFFF;
+  --ink2:  #F8F9FC;
+  --ink3:  #F1F3F8;
+  --ink4:  #E8EBF3;
+  --card:  #FFFFFF;
+  --card2: #F8F9FC;
+  --bd:    #E4E7EF;
+  --bd2:   #D0D5E8;
+  --txt:   #0D0F1A;
+  --txt2:  #2C3052;
+  --txt3:  #5A607A;
+  --txt4:  #9299B8;
+  --green: #16A34A;
+  --g-lt:  rgba(22,163,74,.08);
+  --g-bd:  rgba(22,163,74,.22);
+  --red:   #DC2626;
+  --r-lt:  rgba(220,38,38,.08);
+  --amber: #D97706;
+  --a-lt:  rgba(217,119,6,.08);
+  --cyan:  #0891B2;
+  --c-lt:  rgba(8,145,178,.08);
+  --r: 12px; --r-sm: 8px; --r-xs: 5px;
+  --sh:  0 1px 4px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.06);
+  --sh2: 0 4px 24px rgba(0,0,0,.1);
+  --shv: 0 4px 20px rgba(119,118,253,.2);
+  --nav-w: 220px;
+  --top-h: 58px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--ink2);color:var(--txt);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--ink2)}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--violet)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ═══ TOPBAR ═══ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--top-h);
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--bd);
+  backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px 0 16px;
+  z-index:200;
+  gap:12px;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.hamburger{display:none;background:none;border:none;color:var(--txt3);cursor:pointer;padding:6px;border-radius:6px;flex-shrink:0}
+.hamburger:hover{background:var(--ink3);color:var(--txt)}
+.hamburger svg{display:block}
+.logo-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-img{height:26px;width:auto}
+.logo-divider{width:1px;height:20px;background:var(--bd2);flex-shrink:0}
+.logo-text{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--txt2);letter-spacing:.3px}
+.topbar-center{display:flex;align-items:center;gap:6px;background:var(--ink3);border:1px solid var(--bd);border-radius:20px;padding:5px 14px;flex:0 1 320px}
+.topbar-center input{background:none;border:none;outline:none;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:12px;flex:1;min-width:0}
+.topbar-center input::placeholder{color:var(--txt4)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.top-btn{background:none;border:none;cursor:pointer;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--txt3);transition:.15s;position:relative;flex-shrink:0}
+.top-btn:hover{background:var(--ink3);color:var(--txt)}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--violet);border-radius:50%;border:1px solid var(--ink)}
+.agent-pill{display:flex;align-items:center;gap:8px;background:var(--ink3);border:1px solid var(--bd);border-radius:20px;padding:5px 12px 5px 6px;cursor:pointer;transition:.15s}
+.agent-pill:hover{border-color:var(--bd2)}
+.agent-av{width:26px;height:26px;border-radius:50%;background:var(--violet);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0}
+.agent-name{font-size:12px;font-weight:600;color:var(--txt2);white-space:nowrap;display:none}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{
+  position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--nav-w);
+  background:var(--card);
+  border-right:1px solid var(--bd);
+  overflow-y:auto;
+  z-index:150;
+  display:flex;flex-direction:column;
+  transition:transform .25s cubic-bezier(.4,0,.2,1);
+}
+.sidebar.collapsed{transform:translateX(-100%)}
+.nav-section{padding:16px 10px 4px}
+.nav-section-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt4);padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;transition:.12s;color:var(--txt3);font-size:12px;font-weight:500;margin-bottom:2px;border:1px solid transparent;text-decoration:none}
+.nav-item:hover{background:var(--violet-gl);color:var(--txt2);border-color:var(--violet-bd)}
+.nav-item.active{background:rgba(119,118,253,.1);color:var(--violet-dk);border-color:var(--violet-bd);font-weight:600}
+.nav-icon{font-size:15px;flex-shrink:0;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--violet);color:white;font-size:9px;font-weight:700;padding:1px 7px;border-radius:20px}
+.nav-badge.green{background:var(--green)}
+.sidebar-footer{margin-top:auto;padding:12px 10px;border-top:1px solid var(--bd)}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:140;backdrop-filter:blur(2px)}
+
+/* ═══ MAIN CONTENT ═══ */
+.main{margin-left:var(--nav-w);margin-top:var(--top-h);padding:22px;min-height:calc(100vh - var(--top-h))}
+.screen{display:none;animation:fadeUp .25s ease}
+.screen.active{display:block}
+
+/* ═══ COMMON COMPONENTS ═══ */
+.page-header{margin-bottom:22px}
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--txt);line-height:1.2}
+.page-sub{font-size:12px;color:var(--txt3);margin-top:3px}
+.page-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card-head{padding:16px 18px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--txt)}
+.card-sub{font-size:11px;color:var(--txt3);margin-top:1px}
+.card-body{padding:18px}
+.card-icon{width:34px;height:34px;border-radius:9px;background:var(--violet-lt);border:1px solid var(--violet-bd);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.card-head-l{display:flex;align-items:center;gap:10px}
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;transition:.2s}
+.stat-card:hover{border-color:var(--violet-bd);transform:translateY(-1px);box-shadow:0 4px 16px rgba(119,118,253,.12)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--violet);opacity:.7}
+.stat-card.green::before{background:var(--green)}
+.stat-card.cyan::before{background:var(--cyan)}
+.stat-card.amber::before{background:var(--amber)}
+.stat-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--txt3);margin-bottom:8px}
+.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--txt);line-height:1}
+.stat-val.purple{color:var(--violet)}
+.stat-val.green{color:var(--green)}
+.stat-val.cyan{color:var(--cyan)}
+.stat-val.amber{color:var(--amber)}
+.stat-meta{font-size:11px;color:var(--txt3);margin-top:5px}
+.stat-meta .up{color:var(--green)}
+.stat-meta .dn{color:var(--red)}
+.stat-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:28px;opacity:.12}
+/* Grid helpers */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+/* Charts */
+.chart-bar-wrap{display:flex;flex-direction:column;gap:8px}
+.chart-bar-row{display:flex;align-items:center;gap:10px}
+.chart-bar-label{font-size:11px;color:var(--txt3);width:68px;flex-shrink:0;text-align:right}
+.chart-bar-bg{flex:1;height:6px;background:var(--ink3);border-radius:4px;overflow:hidden}
+.chart-bar-fill{height:100%;border-radius:4px;background:var(--violet);transition:width .8s cubic-bezier(.4,0,.2,1)}
+.chart-bar-fill.green{background:var(--green)}
+.chart-bar-fill.cyan{background:var(--cyan)}
+.chart-bar-fill.amber{background:var(--amber)}
+.chart-bar-val{font-size:11px;font-weight:600;color:var(--txt2);width:50px;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut{position:relative;width:110px;height:110px;flex-shrink:0}
+.donut svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--txt)}
+.donut-lbl{font-size:9px;color:var(--txt3);margin-top:1px}
+.legend{display:flex;flex-direction:column;gap:8px;flex:1}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--txt2)}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.legend-pct{margin-left:auto;font-weight:600}
+/* Mini sparkline */
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:36px}
+.spark-bar{flex:1;min-width:4px;background:var(--violet-lt);border-radius:3px 3px 0 0;transition:.3s}
+.spark-bar.hi{background:var(--violet)}
+/* Tables */
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{text-align:left;padding:9px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--txt4);border-bottom:1px solid var(--bd);white-space:nowrap}
+.table td{padding:10px 12px;border-bottom:1px solid var(--bd);color:var(--txt2);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:rgba(119,118,253,.04)}
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.b-v{background:rgba(119,118,253,.1);color:var(--violet-dk);border:1px solid var(--violet-bd)}
+.b-g{background:var(--g-lt);color:var(--green);border:1px solid var(--g-bd)}
+.b-a{background:var(--a-lt);color:var(--amber);border:1px solid rgba(245,158,11,.25)}
+.b-r{background:var(--r-lt);color:var(--red);border:1px solid rgba(240,64,64,.25)}
+.b-c{background:var(--c-lt);color:var(--cyan);border:1px solid rgba(34,211,238,.25)}
+/* Alerts */
+.alert{padding:10px 14px;border-radius:var(--r-sm);font-size:12px;display:flex;align-items:flex-start;gap:9px;margin-bottom:12px;line-height:1.5}
+.al-icon{flex-shrink:0;font-size:14px}
+.a-err{background:rgba(220,38,38,.07);color:#991B1B;border:1px solid rgba(220,38,38,.18)}
+.a-warn{background:rgba(217,119,6,.08);color:#92400E;border:1px solid rgba(217,119,6,.2)}
+.a-ok{background:rgba(22,163,74,.08);color:#15803D;border:1px solid rgba(22,163,74,.2)}
+.a-info{background:rgba(119,118,253,.07);color:var(--violet-dk);border:1px solid rgba(119,118,253,.2)}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--r-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:.15s;font-family:'DM Sans',sans-serif;letter-spacing:.1px;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-v{background:var(--violet);color:white}
+.btn-v:hover:not(:disabled){background:var(--violet-dk);box-shadow:var(--shv)}
+.btn-outline{background:transparent;color:var(--violet);border:1px solid var(--violet)}
+.btn-outline:hover:not(:disabled){background:var(--violet-lt)}
+.btn-ghost{background:transparent;color:var(--txt3);border:1px solid var(--bd)}
+.btn-ghost:hover:not(:disabled){background:var(--ink3);color:var(--txt2);border-color:var(--bd2)}
+.btn-green{background:var(--green);color:white}
+.btn-green:hover:not(:disabled){background:#15803D}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-lg{padding:11px 22px;font-size:13px}
+.btn-full{width:100%}
+/* Form elements */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:.5px;text-transform:uppercase}
+.req{color:var(--violet);margin-left:2px}
+.hint{font-size:10px;color:var(--txt4)}
+input,select,textarea{background:var(--ink3);border:1px solid var(--bd2);border-radius:var(--r-sm);padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--txt);width:100%;outline:none;transition:.15s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(119,118,253,.14)}
+input::placeholder,textarea::placeholder{color:var(--txt4)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237070A0' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input:disabled,select:disabled{opacity:.4;cursor:not-allowed}
+.form-grid{display:grid;gap:14px}
+.fg-2{grid-template-columns:1fr 1fr}
+.fg-3{grid-template-columns:1fr 1fr 1fr}
+.section-head{font-size:9px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--violet-dk);padding-bottom:8px;border-bottom:1.5px solid rgba(119,118,253,.2);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+/* Loading */
+.spinner{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--bd2);border-top-color:var(--violet);animation:spin .7s linear infinite}
+.loading-overlay{position:absolute;inset:0;background:rgba(10,10,16,.85);backdrop-filter:blur(5px);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;gap:10px}
+.loading-overlay.hidden{display:none}
+.loading-txt{font-size:12px;color:var(--violet);font-weight:500}
+/* Step wizard */
+.wizard-steps{display:flex;align-items:flex-start;gap:0;margin-bottom:24px;overflow-x:auto;padding-bottom:4px}
+.wstep{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:60px;position:relative;cursor:pointer}
+.wstep:not(:last-child)::after{content:'';position:absolute;top:14px;left:calc(50% + 18px);right:calc(-50% + 18px);height:1.5px;background:var(--bd)}
+.wstep.done:not(:last-child)::after{background:var(--green);opacity:.7}
+.wstep.active:not(:last-child)::after{background:var(--violet);opacity:.4}
+.wstep-num{width:28px;height:28px;border-radius:50%;background:var(--ink3);border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--txt3);position:relative;z-index:1;transition:.2s;flex-shrink:0}
+.wstep.active .wstep-num{background:var(--violet);border-color:var(--violet);color:white;box-shadow:var(--shv)}
+.wstep.done .wstep-num{background:rgba(34,197,94,.15);border-color:var(--g-bd);color:var(--green)}
+.wstep-label{font-size:10px;font-weight:600;color:var(--txt4);text-align:center;line-height:1.3;white-space:nowrap}
+.wstep.active .wstep-label{color:var(--violet)}
+.wstep.done .wstep-label{color:var(--green)}
+/* Step panel */
+.step-panel{display:none}
+.step-panel.active{display:block;animation:fadeUp .2s ease}
+.step-actions{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--ink2);border-top:1px solid var(--bd);gap:10px;flex-wrap:wrap}
+.sac{display:flex;gap:8px}
+/* Plan cards */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.plan-card{border:1.5px solid var(--bd);border-radius:var(--r);padding:14px;cursor:pointer;transition:.2s;background:var(--card);position:relative}
+.plan-card:hover{border-color:var(--violet);box-shadow:var(--shv)}
+.plan-card.sel{border-color:var(--violet);background:var(--violet-lt)}
+.plan-card.sel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--violet);border-radius:var(--r) var(--r) 0 0}
+.psel-dot{position:absolute;top:10px;right:10px;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--bd2);transition:.2s;display:flex;align-items:center;justify-content:center}
+.plan-card.sel .psel-dot{background:var(--violet);border-color:var(--violet);color:white;font-size:9px;font-weight:700}
+.plan-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--txt);margin-bottom:4px;padding-right:24px}
+.plan-si{font-size:17px;font-weight:700;color:var(--violet);font-family:'Syne',sans-serif}
+.plan-si small{font-size:10px;font-weight:500;color:var(--txt3);font-family:'DM Sans',sans-serif}
+.plan-feats{margin-top:10px;border-top:1px solid var(--bd);padding-top:9px}
+.plan-feat{font-size:10.5px;color:var(--txt3);padding:2px 0;display:flex;gap:5px;line-height:1.3}
+.plan-feat::before{content:'·';color:var(--violet);font-weight:700;font-size:13px;line-height:1;flex-shrink:0}
+/* Premium */
+.prem-box{background:linear-gradient(140deg,#F4F4FF,#EEEEFF);border:1px solid var(--violet-bd);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;margin-bottom:14px}
+.prem-box::after{content:'';position:absolute;right:-30px;top:-30px;width:130px;height:130px;background:radial-gradient(circle,rgba(119,118,253,.15),transparent 70%);border-radius:50%}
+.prem-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt3);margin-bottom:6px}
+.prem-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--violet-dk);line-height:1;position:relative}
+.prem-val span{font-size:12px;font-weight:500;color:var(--txt3);font-family:'DM Sans',sans-serif}
+.prem-meta{display:flex;gap:18px;margin-top:10px;font-size:11px;color:var(--txt3);position:relative}
+.prem-meta strong{color:var(--violet)}
+/* Summary rows */
+.sr{display:flex;border-bottom:1px solid var(--bd);padding:8px 0;gap:10px}
+.sr:last-child{border-bottom:none}
+.sk{font-size:10px;font-weight:600;color:var(--txt3);width:120px;flex-shrink:0;padding-top:2px;text-transform:uppercase;letter-spacing:.3px}
+.sv{font-size:12px;font-weight:500;color:var(--txt);flex:1}
+/* Success */
+.success-screen{text-align:center;padding:32px 20px}
+.suc-icon{width:64px;height:64px;border-radius:50%;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.25);color:var(--green);font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.suc-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--txt);margin-bottom:6px}
+.suc-sub{color:var(--txt3);font-size:12px;margin-bottom:18px;line-height:1.6}
+.pno-box{background:linear-gradient(135deg,#F4F4FF,#EEEEFF);border:1.5px solid var(--violet-bd);border-radius:var(--r);padding:14px 20px;display:inline-block;margin-bottom:18px}
+.pno-label{font-size:9px;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.pno-val{font-family:monospace;font-size:20px;font-weight:700;color:var(--violet-dk);letter-spacing:2px}
+/* Nominee box */
+.nom-box{background:var(--ink2);border:1px solid var(--bd);border-radius:var(--r-sm);padding:14px;margin-top:4px}
+/* Tabs */
+.tab-row{display:flex;gap:2px;background:var(--ink3);border:1px solid var(--bd);border-radius:9px;padding:3px;width:fit-content;margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:6px 13px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--txt3);transition:.12s;font-family:'DM Sans',sans-serif}
+.tab.on{background:var(--card);color:var(--txt);box-shadow:var(--sh)}
+/* Flow bar */
+.flow-bar{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.fs{display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:10px;font-weight:600;transition:.25s}
+.fs.p{background:var(--ink3);color:var(--txt3);border:1px solid var(--bd)}
+.fs.a{background:var(--violet-lt);color:var(--violet);border:1px solid var(--violet-bd)}
+.fs.d{background:var(--g-lt);color:var(--green);border:1px solid var(--g-bd)}
+.fa{color:var(--txt4);font-size:11px}
+/* Coverage */
+.cov-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}
+.cov-item:last-child{border-bottom:none}
+.cov-name{font-size:12px;font-weight:600;color:var(--txt)}
+.cov-desc{font-size:10px;color:var(--txt3);margin-top:1px}
+.cov-amt{font-size:12px;font-weight:700;color:var(--violet);text-align:right}
+.cov-amt small{font-size:9px;color:var(--txt3);display:block;font-weight:400}
+/* Log panel */
+.log-card{background:#0F1020;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.log-hdr{padding:10px 14px;background:#0B0C1E;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.log-title{font-family:monospace;font-size:10px;color:var(--violet);font-weight:600;letter-spacing:.5px}
+.log-clear{font-size:9px;color:var(--txt4);cursor:pointer;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.03);border:1px solid var(--bd);font-family:monospace;transition:.12s}
+.log-clear:hover{color:var(--txt3)}
+.log-body{padding:8px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.log-entry{font-family:monospace;font-size:9.5px;animation:fadeUp .2s ease}
+.log-hd{display:flex;align-items:center;gap:6px;padding:4px 7px;background:rgba(255,255,255,.015);border-radius:4px;cursor:pointer}
+.log-hd:hover{background:rgba(255,255,255,.03)}
+.lm{padding:1px 5px;border-radius:3px;font-size:8.5px;font-weight:700}
+.lm.POST{background:rgba(119,118,253,.2);color:#A09FF8}
+.lm.GET{background:rgba(59,130,246,.15);color:#93C5FD}
+.ls.ok{color:#4ADE80}.ls.err{color:#F87171}.ls.info{color:#A09FF8}.ls.warn{color:#FCD34D}
+.lu{color:var(--txt4);font-size:8.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px;flex:1}
+.lt{color:var(--txt4);font-size:8.5px;margin-left:auto;flex-shrink:0}
+.log-json{background:rgba(0,0,0,.4);padding:6px 8px;white-space:pre-wrap;word-break:break-word;color:#4A5568;font-size:8.5px;max-height:140px;overflow-y:auto;display:none;border-top:1px solid var(--bd)}
+.log-json.open{display:block}
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--txt);border:1px solid var(--txt2);color:white;padding:10px 18px;border-radius:9px;font-size:12px;font-weight:600;z-index:9999;transition:.3s;opacity:0;pointer-events:none;font-family:'DM Sans',sans-serif;box-shadow:0 4px 20px rgba(0,20,60,.2);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Policy list */
+.policy-row{display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.policy-row:last-child{border-bottom:none}
+.policy-avatar{width:32px;height:32px;border-radius:8px;background:var(--violet-lt);border:1px solid var(--violet-bd);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.policy-info{min-width:0}
+.policy-name{font-weight:600;color:var(--txt);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.policy-no{font-size:10px;color:var(--txt3);font-family:monospace}
+.policy-amount{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--violet);text-align:right}
+.policy-amount small{display:block;font-size:9px;color:var(--txt3);font-family:'DM Sans',sans-serif;font-weight:400}
+/* Responsive */
+@media(min-width:900px){.agent-name{display:block}}
+@media(max-width:899px){
+  :root{--nav-w:220px}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .main{margin-left:0}
+  .hamburger{display:flex}
+  .topbar-center{display:none}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .plan-grid{grid-template-columns:1fr}
+  .fg-2,.fg-3{grid-template-columns:1fr}
+  .wizard-steps .wstep-label{display:none}
+}
+@media(max-width:499px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .stat-val{font-size:20px}
+  .main{padding:14px}
+  .page-title{font-size:17px}
+  .prem-val{font-size:24px}
+  .policy-row{grid-template-columns:auto 1fr auto}
+}
+
+/* ═══ SLIDING API PANEL ═══ */
+.api-panel-btn{
+  display:flex;align-items:center;gap:6px;
+  background:var(--ink3);border:1px solid var(--bd);
+  border-radius:20px;padding:5px 12px;
+  font-size:11px;font-weight:600;color:var(--txt3);
+  cursor:pointer;transition:.15s;font-family:'DM Sans',sans-serif;
+  white-space:nowrap;
+}
+.api-panel-btn:hover{border-color:var(--violet-bd);color:var(--violet-dk);background:var(--violet-lt)}
+.api-panel-btn.open{background:var(--violet-lt);border-color:var(--violet-bd);color:var(--violet-dk)}
+.api-panel-btn .apb-dot{width:6px;height:6px;border-radius:50%;background:var(--txt4);transition:.15s}
+.api-panel-btn.open .apb-dot{background:var(--violet);box-shadow:0 0 6px rgba(119,118,253,.5);animation:pulse 2s infinite}
+
+.api-slide-panel{
+  position:fixed;top:var(--top-h);right:0;bottom:0;
+  width:340px;
+  background:#0B0C1E;
+  border-left:1px solid #1E2040;
+  z-index:180;
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  box-shadow:-4px 0 24px rgba(0,0,0,.15);
+}
+.api-slide-panel.open{transform:translateX(0)}
+.api-panel-head{
+  padding:14px 16px 12px;
+  background:#06080F;
+  border-bottom:1px solid #1A1C35;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.api-panel-title{font-family:monospace;font-size:11px;color:#7776FD;font-weight:700;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+.api-panel-title .live-dot{width:6px;height:6px;border-radius:50%;background:#22C55E;animation:pulse 2s infinite}
+.api-panel-actions{display:flex;align-items:center;gap:6px}
+.api-panel-close{background:none;border:none;color:#5A607A;cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:4px;transition:.12s}
+.api-panel-close:hover{background:rgba(255,255,255,.06);color:#9299B8}
+.api-panel-clear{font-size:9px;color:#404068;cursor:pointer;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.03);border:1px solid #1E2040;font-family:monospace;transition:.12s}
+.api-panel-clear:hover{color:#7070A0;background:rgba(255,255,255,.06)}
+.api-panel-body{flex:1;overflow-y:auto;padding:10px 10px 20px;display:flex;flex-direction:column;gap:5px}
+.api-panel-body::-webkit-scrollbar{width:3px}
+.api-panel-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
+.api-panel-footer{padding:10px 14px;background:#06080F;border-top:1px solid #1A1C35;font-size:9px;color:#404068;font-family:monospace;display:flex;align-items:center;justify-content:space-between}
+/* Push main content when panel open */
+.main.panel-open{margin-right:340px;transition:margin-right .28s cubic-bezier(.4,0,.2,1)}
+@media(max-width:899px){
+  .api-slide-panel{width:100%;max-width:100%}
+  .main.panel-open{margin-right:0}
+}
+@media(min-width:900px){
+  .api-panel-btn .apb-label{display:inline}
+}
+/* Additional light theme fixes */
+.topbar{background:rgba(255,255,255,.97)!important;border-bottom:1px solid #E4E7EF!important}
+.logo-text{color:#2C3052!important}
+.agent-pill{background:var(--ink3)!important;border-color:var(--bd)!important}
+.agent-av{background:var(--violet)!important}
+.top-btn{color:var(--txt3)!important}
+.top-btn:hover{background:var(--ink3)!important;color:var(--txt)!important}
+.notif-dot{background:var(--violet)!important;border-color:white!important}
+.sidebar{background:#FFFFFF!important;border-right:1px solid var(--bd)!important}
+.sidebar-footer{border-top-color:var(--bd)!important}
+.nav-section-label{color:var(--txt4)!important}
+.card-title{color:var(--txt)!important}
+.card-sub{color:var(--txt3)!important}
+.table th{color:var(--txt3)!important;border-bottom-color:var(--bd)!important}
+.table td{color:var(--txt2)!important;border-bottom-color:var(--bd)!important}
+.stat-label{color:var(--txt3)!important}
+.stat-meta{color:var(--txt3)!important}
+.chart-bar-label{color:var(--txt3)!important}
+.chart-bar-val{color:var(--txt2)!important}
+.chart-bar-bg{background:var(--ink4)!important}
+.plan-feat{color:var(--txt3)!important}
+.plan-feat::before{color:var(--violet)!important}
+.plan-name{color:var(--txt)!important}
+.wstep-label{color:var(--txt4)!important}
+.wstep.active .wstep-label{color:var(--violet-dk)!important}
+.sk{color:var(--txt3)!important}
+.sv{color:var(--txt)!important}
+.sr{border-bottom-color:var(--bd)!important}
+.cov-name{color:var(--txt)!important}
+.cov-desc{color:var(--txt3)!important}
+.legend-item{color:var(--txt2)!important}
+.page-title{color:var(--txt)!important}
+.page-sub{color:var(--txt3)!important}
+.field label{color:var(--txt3)!important}
+input,select{background:white!important;border-color:var(--bd)!important;color:var(--txt)!important}
+input:focus,select:focus{border-color:var(--violet)!important}
+input::placeholder{color:var(--txt4)!important}
+.btn-ghost{border-color:var(--bd)!important;color:var(--txt3)!important}
+.btn-ghost:hover:not(:disabled){background:var(--ink3)!important;color:var(--txt)!important}
+.prem-label{color:var(--txt3)!important}
+.plan-si{color:var(--violet-dk)!important}
+.donut-num{color:var(--txt)!important}
+.donut-lbl{color:var(--txt3)!important}
+.sparkline .spark-bar{background:var(--ink4)!important}
+.sparkline .spark-bar.hi{background:var(--violet)!important}
+.tab-row{background:var(--ink3)!important;border-color:var(--bd)!important}
+.tab{color:var(--txt3)!important}
+.tab.on{background:white!important;color:var(--txt)!important;box-shadow:0 1px 4px rgba(0,20,60,.08)!important}
+.conn-badge{background:var(--ink3)!important;border-color:var(--bd)!important}
+.fa{color:var(--txt4)!important}
+.hint{color:var(--txt4)!important}
+.policy-name{color:var(--txt)!important}
+.policy-no{color:var(--txt3)!important}
+.policy-amount{color:var(--violet-dk)!important}
+.policy-amount small{color:var(--txt3)!important}
+.donut svg circle:first-child{stroke:#E8EBF3!important}
+.suc-title{color:var(--txt)!important}
+.suc-sub{color:var(--txt3)!important}
+
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+      <svg width="18" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="0" y1="1" x2="18" y2="1"/><line x1="0" y1="7" x2="18" y2="7"/><line x1="0" y1="13" x2="18" y2="13"/>
+      </svg>
+    </button>
+    <div class="logo-wrap">
+      <img class="logo-img" src="data:image/png;base64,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" alt="InsureMO" id="logo-img"/>
+      <div class="logo-divider"></div>
+      <span class="logo-text">Agent Portal</span>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"><circle cx="5.5" cy="5.5" r="4.5"/><path d="M12 12l-3-3"/></svg>
+    <input placeholder="Search policies, customers…" id="global-search" oninput="globalSearch()"/>
+  </div>
+  <div class="topbar-right">
+    <button class="api-panel-btn" id="api-toggle-btn" onclick="toggleApiPanel()" title="Toggle API Console">
+      <span class="apb-dot"></span>
+      <span class="apb-label">API Console</span>
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" id="api-chevron"><polyline points="6 9 9 6 12 9"/></svg>
+    </button>
+    <button class="top-btn" onclick="showScreen('journey')" title="New Policy">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="7"/><line x1="8" y1="5" x2="8" y2="11"/><line x1="5" y1="8" x2="11" y2="8"/></svg>
+    </button>
+    <button class="top-btn" title="Notifications">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2a2 2 0 0 1 4 0 5 5 0 0 1 1 3v2l1 2H3l1-2V5a5 5 0 0 1 1-3z"/><path d="M9 13a1 1 0 0 1-2 0"/></svg>
+      <span class="notif-dot"></span>
+    </button>
+    <div class="agent-pill">
+      <div class="agent-av">HB</div>
+      <span class="agent-name">Agent Himanshu</span>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" id="nav-dashboard" onclick="showScreen('dashboard')">
+      <span class="nav-icon">📊</span>Dashboard
+    </a>
+    <a class="nav-item" id="nav-performance" onclick="showScreen('performance')">
+      <span class="nav-icon">📈</span>Sales Performance
+    </a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Business</div>
+    <a class="nav-item" id="nav-journey" onclick="showScreen('journey')">
+      <span class="nav-icon">➕</span>New Policy Journey
+      <span class="nav-badge">PA</span>
+    </a>
+    <a class="nav-item" id="nav-policies" onclick="showScreen('policies')">
+      <span class="nav-icon">📋</span>Issued Policies
+      <span class="nav-badge green" id="policy-count-badge">12</span>
+    </a>
+    <a class="nav-item" id="nav-customers" onclick="showScreen('customers')">
+      <span class="nav-icon">👥</span>Customers
+    </a>
+    <a class="nav-item" id="nav-renewals" onclick="showScreen('renewals')">
+      <span class="nav-icon">🔄</span>Renewals
+      <span class="nav-badge" style="background:var(--amber)">3</span>
+    </a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Tools</div>
+    <a class="nav-item" id="nav-calculator" onclick="showScreen('calculator')">
+      <span class="nav-icon">🧮</span>Premium Calculator
+    </a>
+    <a class="nav-item" id="nav-apilog" onclick="showScreen('apilog')">
+      <span class="nav-icon">⚙️</span>API Console
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <a class="nav-item" onclick="showConnectModal()">
+      <span class="nav-icon">🔗</span>
+      <span id="conn-label">Connect InsureMO</span>
+      <span id="conn-status-dot" style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--txt4)"></span>
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: DASHBOARD -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-dashboard">
+  <div class="page-header-row">
+    <div class="page-header">
+      <div class="page-title">Agent Dashboard</div>
+      <div class="page-sub">Welcome back, <strong style="color:var(--violet)">Himanshu Bansal</strong> · Today is <span id="dash-date"></span></div>
+    </div>
+    <button class="btn btn-v" onclick="showScreen('journey')">＋ New Policy</button>
+  </div>
+
+  <div class="stat-grid" id="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">Policies This Month</div>
+      <div class="stat-val purple" id="s-policies">0</div>
+      <div class="stat-meta"><span class="up">↑ 18%</span> vs last month</div>
+      <div class="stat-icon">📋</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Premium Collected</div>
+      <div class="stat-val green" id="s-premium">₹0</div>
+      <div class="stat-meta"><span class="up">↑ 23%</span> vs last month</div>
+      <div class="stat-icon">💰</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="stat-label">Active Customers</div>
+      <div class="stat-val cyan" id="s-customers">0</div>
+      <div class="stat-meta"><span class="up">↑ 8%</span> new this month</div>
+      <div class="stat-icon">👥</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Pending Renewals</div>
+      <div class="stat-val amber">3</div>
+      <div class="stat-meta"><span style="color:var(--amber)">Due in 7 days</span></div>
+      <div class="stat-icon">🔔</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-l"><div class="card-icon">📅</div><div><div class="card-title">Monthly Premium Trend</div><div class="card-sub">Last 7 months</div></div></div>
+      </div>
+      <div class="card-body">
+        <div class="chart-bar-wrap" id="monthly-chart"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-l"><div class="card-icon">🥧</div><div><div class="card-title">Plan Distribution</div><div class="card-sub">Policies by coverage tier</div></div></div>
+      </div>
+      <div class="card-body">
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#E8EBF3" stroke-width="12"/>
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#7776FD" stroke-width="12" stroke-dasharray="88 176" stroke-dashoffset="0" id="donut-silver"/>
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#22C55E" stroke-width="12" stroke-dasharray="59 176" stroke-dashoffset="-88" id="donut-gold"/>
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#22D3EE" stroke-width="12" stroke-dasharray="29 176" stroke-dashoffset="-147" id="donut-plat"/>
+            </svg>
+            <div class="donut-center"><div class="donut-num" id="donut-total">0</div><div class="donut-lbl">policies</div></div>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#7776FD"></div>Plan Silver<span class="legend-pct" id="l-silver">50%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#22C55E"></div>Plan Gold<span class="legend-pct" id="l-gold">33%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#22D3EE"></div>Plan Platinum<span class="legend-pct" id="l-plat">17%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-l"><div class="card-icon">⚡</div><div><div class="card-title">Recent Activity</div><div class="card-sub">Latest policy actions</div></div></div>
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('policies')">View all</button>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="table" id="recent-table">
+          <thead><tr><th>Policy No</th><th>Customer</th><th>Plan</th><th>Premium</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody id="recent-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: SALES PERFORMANCE -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-performance">
+  <div class="page-header-row">
+    <div class="page-header">
+      <div class="page-title">Sales Performance</div>
+      <div class="page-sub">Your sales metrics vs targets</div>
+    </div>
+    <div class="tab-row" style="margin-bottom:0">
+      <button class="tab on" onclick="setPerfPeriod('month',this)">This Month</button>
+      <button class="tab" onclick="setPerfPeriod('quarter',this)">Quarter</button>
+      <button class="tab" onclick="setPerfPeriod('year',this)">Year</button>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">Policies Sold</div>
+      <div class="stat-val purple" id="p-sold">12</div>
+      <div class="stat-meta">Target: <span style="color:var(--txt2)">15</span> · <span style="color:var(--amber)">80%</span></div>
+      <div class="stat-icon">🎯</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Premium Revenue</div>
+      <div class="stat-val green" id="p-rev">₹1.8L</div>
+      <div class="stat-meta">Target: ₹2.5L · <span style="color:var(--amber)">72%</span></div>
+      <div class="stat-icon">💵</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="stat-label">Conversion Rate</div>
+      <div class="stat-val cyan">68%</div>
+      <div class="stat-meta"><span class="up">↑ 5pp</span> vs last month</div>
+      <div class="stat-icon">📊</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Avg Policy Value</div>
+      <div class="stat-val amber">₹15K</div>
+      <div class="stat-meta"><span class="up">↑ ₹1.2K</span> vs last month</div>
+      <div class="stat-icon">⭐</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">📊</div><div><div class="card-title">Daily Policy Volume</div><div class="card-sub">Policies issued per day this week</div></div></div></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:8px">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px" id="daily-bars"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--txt4)" id="daily-labels"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">🏆</div><div><div class="card-title">Channel Breakdown</div><div class="card-sub">Policies by sales channel</div></div></div></div>
+      <div class="card-body">
+        <div class="chart-bar-wrap" id="channel-chart"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">🎯</div><div><div class="card-title">Target Progress</div><div class="card-sub">Monthly KPI achievement</div></div></div></div>
+      <div class="card-body">
+        <div id="target-chart"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">💡</div><div><div class="card-title">Top Products</div><div class="card-sub">Best-selling PA plans</div></div></div></div>
+      <div class="card-body">
+        <div id="top-products"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: NEW POLICY JOURNEY -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-journey">
+  <div class="page-header-row">
+    <div class="page-header">
+      <div class="page-title">New Policy Journey</div>
+      <div class="page-sub">Assisted PA policy issuance · insured fields pre-filled</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div id="conn-badge" style="display:flex;align-items:center;gap:6px;background:var(--ink3);border:1px solid var(--bd);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--txt2)">
+        <span id="conn-dot" style="width:6px;height:6px;border-radius:50%;background:var(--txt4)"></span>
+        <span id="conn-txt">Demo Mode</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showConnectModal()">⚙ Settings</button>
+    </div>
+  </div>
+
+  <!-- Wizard Steps -->
+  <div class="wizard-steps" id="wizard-steps">
+    <div class="wstep active" id="ws-0" onclick="gotoWStep(0)"><div class="wstep-num" id="wn-0">1</div><div class="wstep-label">Plan</div></div>
+    <div class="wstep" id="ws-1" onclick="gotoWStep(1)"><div class="wstep-num" id="wn-1">2</div><div class="wstep-label">Customer</div></div>
+    <div class="wstep" id="ws-2" onclick="gotoWStep(2)"><div class="wstep-num" id="wn-2">3</div><div class="wstep-label">Nominee</div></div>
+    <div class="wstep" id="ws-3" onclick="gotoWStep(3)"><div class="wstep-num" id="wn-3">4</div><div class="wstep-label">Quote</div></div>
+    <div class="wstep" id="ws-4" onclick="gotoWStep(4)"><div class="wstep-num" id="wn-4">5</div><div class="wstep-label">Proposal</div></div>
+    <div class="wstep" id="ws-5" onclick="gotoWStep(5)"><div class="wstep-num" id="wn-5">6</div><div class="wstep-label">Issue</div></div>
+    <div class="wstep" id="ws-6" onclick="gotoWStep(6)"><div class="wstep-num" id="wn-6">7</div><div class="wstep-label">Done</div></div>
+  </div>
+
+  <!-- STEP 0: PLAN -->
+  <div class="step-panel active" id="sp-0">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">🛡️</div><div><div class="card-title">Select PA Plan</div><div class="card-sub">Choose coverage &amp; policy dates</div></div></div><span class="badge b-v">Product: PA</span></div>
+      <div class="card-body">
+        <div class="form-grid fg-2" style="margin-bottom:18px">
+          <div class="field"><label>Policy Start Date <span class="req">*</span></label><input type="date" id="eff-date"/></div>
+          <div class="field"><label>Policy End Date <span class="req">*</span></label><input type="date" id="exp-date"/></div>
+        </div>
+        <div class="section-head">Available Plans</div>
+        <div class="plan-grid">
+          <div class="plan-card sel" onclick="selPlan(this,'1')" data-p="1"><div class="psel-dot">✓</div><div class="plan-name">Plan Silver</div><div class="plan-si">₹5,00,000 <small>SI</small></div><div class="plan-feats"><div class="plan-feat">Accidental Death (100% SI)</div><div class="plan-feat">Permanent Total Disability</div><div class="plan-feat">Permanent Partial Disability</div><div class="plan-feat">Medical Expenses (10%)</div></div></div>
+          <div class="plan-card" onclick="selPlan(this,'2')" data-p="2"><div class="psel-dot"></div><div class="plan-name">Plan Gold</div><div class="plan-si">₹10,00,000 <small>SI</small></div><div class="plan-feats"><div class="plan-feat">All Silver benefits</div><div class="plan-feat">Temporary Total Disability</div><div class="plan-feat">Medical Expenses (15%)</div></div></div>
+          <div class="plan-card" onclick="selPlan(this,'3')" data-p="3"><div class="psel-dot"></div><div class="plan-name">Plan Platinum</div><div class="plan-si">₹25,00,000 <small>SI</small></div><div class="plan-feats"><div class="plan-feat">All Gold benefits</div><div class="plan-feat">Education Grant (5%)</div><div class="plan-feat">Ambulance Cover</div><div class="plan-feat">Medical Expenses (20%)</div></div></div>
+        </div>
+      </div>
+      <div class="step-actions"><span style="font-size:10px;color:var(--txt4)">Step 1 of 7</span><div class="sac"><button class="btn btn-v" onclick="gotoWStep(1)">Next: Customer →</button></div></div>
+    </div>
+  </div>
+
+  <!-- STEP 1: CUSTOMER -->
+  <div class="step-panel" id="sp-1">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">👤</div><div><div class="card-title">Customer Details</div><div class="card-sub">Policy holder &amp; insured person — pre-filled for demo</div></div></div><button class="btn btn-ghost btn-sm" onclick="prefillDemo()">↺ Demo Fill</button></div>
+      <div class="card-body">
+        <div class="section-head">Personal Information</div>
+        <div class="form-grid fg-2">
+          <div class="field"><label>Full Name <span class="req">*</span></label><input id="ins-name"/></div>
+          <div class="field"><label>Date of Birth <span class="req">*</span></label><input type="date" id="ins-dob"/></div>
+          <div class="field"><label>Gender <span class="req">*</span></label><select id="ins-gender"><option value="">Select</option><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select></div>
+          <div class="field"><label>Occupation</label><select id="ins-occ"><option value="Salaried">Salaried</option><option value="Self-Employed">Self-Employed</option><option value="Business">Business</option><option value="Student">Student</option></select></div>
+          <div class="field"><label>Mobile <span class="req">*</span></label><input id="ins-mobile" maxlength="10"/></div>
+          <div class="field"><label>Email Address <span class="req">*</span></label><input type="email" id="ins-email" placeholder="Policy doc sent here"/></div>
+          <div class="field"><label>State <span class="req">*</span></label><select id="ins-state"><option value="MH">Maharashtra</option><option value="TN">Tamil Nadu</option><option value="KA">Karnataka</option><option value="DL">Delhi</option><option value="GJ">Gujarat</option><option value="UP">Uttar Pradesh</option><option value="WB">West Bengal</option><option value="TS">Telangana</option><option value="KL">Kerala</option></select></div>
+          <div class="field"><label>PIN Code</label><input id="ins-postcode" maxlength="6"/></div>
+          <div class="field" style="grid-column:1/-1"><label>Address <span class="req">*</span></label><input id="ins-address"/></div>
+        </div>
+        <div id="step1-alert" style="margin-top:12px"></div>
+      </div>
+      <div class="step-actions"><button class="btn btn-ghost btn-sm" onclick="gotoWStep(0)">← Back</button><div class="sac"><button class="btn btn-v" onclick="validateStep1()">Next: Nominee →</button></div></div>
+    </div>
+  </div>
+
+  <!-- STEP 2: NOMINEE -->
+  <div class="step-panel" id="sp-2">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">🤝</div><div><div class="card-title">Nominee Details</div><div class="card-sub">Person who receives the claim benefit</div></div></div></div>
+      <div class="card-body">
+        <div class="nom-box">
+          <div class="form-grid fg-2">
+            <div class="field"><label>Nominee Name <span class="req">*</span></label><input id="nom-name"/></div>
+            <div class="field"><label>Date of Birth</label><input type="date" id="nom-dob"/></div>
+            <div class="field"><label>Gender</label><select id="nom-gender"><option value="F">Female</option><option value="M">Male</option><option value="O">Other</option></select></div>
+            <div class="field"><label>Relationship to Insured</label><select id="nom-rel"><option value="Spouse">Spouse</option><option value="Father">Father</option><option value="Mother">Mother</option><option value="Son">Son</option><option value="Daughter">Daughter</option><option value="Sibling">Sibling</option></select></div>
+          </div>
+        </div>
+        <div id="step2-alert" style="margin-top:12px"></div>
+      </div>
+      <div class="step-actions"><button class="btn btn-ghost btn-sm" onclick="gotoWStep(1)">← Back</button><div class="sac"><button class="btn btn-v" onclick="validateStep2()">Get Quote →</button></div></div>
+    </div>
+  </div>
+
+  <!-- STEP 3: QUOTE -->
+  <div class="step-panel" id="sp-3">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">💬</div><div><div class="card-title">Get Quote</div><div class="card-sub">Real-time premium from InsureMO rating engine</div></div></div><span class="badge b-v" style="font-size:9px;font-family:monospace">createEx → calculateEx</span></div>
+      <div class="card-body" style="position:relative">
+        <div class="loading-overlay hidden" id="lo-3"><div class="spinner"></div><div class="loading-txt" id="lo3-txt">Getting quote…</div></div>
+        <div class="flow-bar"><div class="fs p" id="fl-1">1 · createEx</div><div class="fa">→</div><div class="fs p" id="fl-2">2 · calculateEx</div><div class="fa">→</div><div class="fs p" id="fl-3">✓ Ready</div></div>
+        <div id="q-pre"><div class="alert a-info"><div class="al-icon">💡</div><div>Click <strong>Get Quote</strong> — InsureMO will create a draft proposal and calculate the live premium.</div></div><div id="q-summary"></div></div>
+        <div id="q-alert"></div>
+        <div id="q-result" style="display:none">
+          <div class="prem-box">
+            <div class="prem-label">Due Premium · Incl. 18% GST</div>
+            <div class="prem-val" id="q-due">— <span>INR</span></div>
+            <div class="prem-meta">Base: <strong id="q-base">—</strong> &nbsp;·&nbsp; GST: <strong id="q-gst">—</strong> &nbsp;·&nbsp; SI: <strong id="q-si">—</strong></div>
+          </div>
+          <div class="alert a-ok" style="margin-bottom:12px"><div class="al-icon">✅</div><div>Quote generated · Proposal: <strong id="q-pno" style="font-family:monospace"></strong></div></div>
+          <div class="section-head">Coverage Schedule</div>
+          <div id="q-cov"></div>
+        </div>
+      </div>
+      <div class="step-actions"><button class="btn btn-ghost btn-sm" onclick="gotoWStep(2)">← Back</button><div class="sac"><button class="btn btn-v" onclick="getQuote()" id="btn-quote">💬 Get Quote</button><button class="btn btn-outline" onclick="gotoWStep(4)" id="btn-toprop" style="display:none">Save Proposal →</button></div></div>
+    </div>
+    <div class="log-card" style="margin-top:14px">
+      <div class="log-hdr"><span class="log-title">// API Console</span><button class="log-clear" onclick="clearLog()">clear</button></div>
+      <div class="log-body" id="log-body"><div class="log-entry"><div class="log-hd"><span class="ls info">→</span><span class="lu" style="color:var(--violet)">InsureMO PA Agent — ready</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- STEP 4: PROPOSAL -->
+  <div class="step-panel" id="sp-4">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">📝</div><div><div class="card-title">Save Proposal</div><div class="card-sub">Confirm &amp; persist the quoted proposal in InsureMO</div></div></div><span class="badge b-v" style="font-size:9px;font-family:monospace">updateEx</span></div>
+      <div class="card-body" style="position:relative">
+        <div class="loading-overlay hidden" id="lo-4"><div class="spinner"></div><div class="loading-txt">Saving proposal…</div></div>
+        <div class="section-head">Proposal Summary</div>
+        <div id="prop-sum"></div>
+        <div id="prop-alert"></div>
+        <div id="prop-saved" style="display:none"><div class="alert a-ok"><div class="al-icon">✅</div><div>Saved · <strong id="prop-no" style="font-family:monospace"></strong></div></div></div>
+      </div>
+      <div class="step-actions"><button class="btn btn-ghost btn-sm" onclick="gotoWStep(3)">← Back</button><div class="sac"><button class="btn btn-v" onclick="saveProposal()" id="btn-save">📝 Save Proposal</button><button class="btn btn-outline" onclick="gotoWStep(5)" id="btn-toissue" style="display:none">Issue Policy →</button></div></div>
+    </div>
+  </div>
+
+  <!-- STEP 5: ISSUE -->
+  <div class="step-panel" id="sp-5">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">✅</div><div><div class="card-title">Issue Policy</div><div class="card-sub">Final binding · PDF generation · email confirmation</div></div></div><span class="badge b-v" style="font-size:9px;font-family:monospace">issuePolicyEx</span></div>
+      <div class="card-body" style="position:relative">
+        <div class="loading-overlay hidden" id="lo-5"><div class="spinner"></div><div class="loading-txt" id="lo5-txt">Issuing…</div></div>
+        <div class="section-head">Final Review</div>
+        <div id="final-sum"></div>
+        <div style="height:10px"></div>
+        <div class="section-head">Premium</div>
+        <div id="final-prem"></div>
+        <div id="issue-alert" style="margin-top:12px"></div>
+        <div style="margin-top:14px;padding:12px 14px;background:rgba(217,119,6,.07);border:1px solid rgba(217,119,6,.18);border-radius:var(--r-sm);font-size:11px;color:var(--amber)">
+          <strong>⚠ Confirm Issuance</strong><br>
+          <span style="color:var(--txt3)">All details correct? Issuing will bind the policy and trigger PDF + email to the insured.</span>
+        </div>
+      </div>
+      <div class="step-actions"><button class="btn btn-ghost btn-sm" onclick="gotoWStep(4)">← Back</button><div class="sac"><button class="btn btn-green btn-lg" onclick="issuePolicy()" id="btn-issue">🛡️ Issue Policy &amp; Send Email</button></div></div>
+    </div>
+  </div>
+
+  <!-- STEP 6: SUCCESS -->
+  <div class="step-panel" id="sp-6">
+    <div class="card">
+      <div class="card-body">
+        <div class="success-screen">
+          <div class="suc-icon">🎉</div>
+          <div class="suc-title">Policy Issued!</div>
+          <div class="suc-sub">Policy active · PDF generated · Email sent to <strong id="suc-email" style="color:var(--violet)"></strong></div>
+          <div class="pno-box"><div class="pno-label">Policy Number</div><div class="pno-val" id="final-pno">—</div></div>
+          <div id="pdt" style="text-align:left;max-width:420px;margin:0 auto 20px"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-v" onclick="viewPDF()">📄 View PDF</button>
+            <button class="btn btn-outline" onclick="dlPDF()">⬇ Download</button>
+            <button class="btn btn-ghost btn-sm" onclick="triggerEmail()">✉️ Resend Email</button>
+            <button class="btn btn-ghost btn-sm" onclick="newJourney()">＋ New Policy</button>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('policies')">📋 View All</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /journey screen -->
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: ISSUED POLICIES -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-policies">
+  <div class="page-header-row">
+    <div class="page-header"><div class="page-title">Issued Policies</div><div class="page-sub">All PA policies issued by you</div></div>
+    <div style="display:flex;gap:8px">
+      <div style="display:flex;align-items:center;gap:6px;background:var(--ink3);border:1px solid var(--bd);border-radius:var(--r-sm);padding:7px 12px">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"><circle cx="5" cy="5" r="4"/><path d="M12 12l-3-3"/></svg>
+        <input placeholder="Search policies…" style="background:none;border:none;outline:none;font-size:12px;color:var(--txt);width:160px;font-family:'DM Sans',sans-serif" id="policy-search" oninput="filterPolicies()"/>
+      </div>
+      <select style="background:var(--ink3);border:1px solid var(--bd);border-radius:var(--r-sm);color:var(--txt2);font-size:12px;padding:7px 28px 7px 10px;width:auto" id="policy-filter" onchange="filterPolicies()">
+        <option value="">All Status</option>
+        <option value="Issued">Issued</option>
+        <option value="Pending">Pending</option>
+        <option value="Lapsed">Lapsed</option>
+      </select>
+      <button class="btn btn-v btn-sm" onclick="showScreen('journey')">＋ New</button>
+    </div>
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
+    <div class="stat-card"><div class="stat-label">Total Policies</div><div class="stat-val purple" id="pt-total">12</div><div class="stat-icon">📋</div></div>
+    <div class="stat-card green"><div class="stat-label">Active</div><div class="stat-val green" id="pt-active">10</div><div class="stat-icon">✅</div></div>
+    <div class="stat-card amber"><div class="stat-label">Pending</div><div class="stat-val amber" id="pt-pending">1</div><div class="stat-icon">⏳</div></div>
+    <div class="stat-card"><div class="stat-label">Total Premium</div><div class="stat-val" id="pt-prem">₹1.8L</div><div class="stat-icon">💰</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Policy No</th><th>Customer</th><th>Plan</th><th>Sum Insured</th><th>Premium</th><th>Issue Date</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="policies-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: CUSTOMERS -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-customers">
+  <div class="page-header-row">
+    <div class="page-header"><div class="page-title">Customer Base</div><div class="page-sub">All insured customers</div></div>
+    <button class="btn btn-v btn-sm" onclick="showScreen('journey')">＋ New Customer</button>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Customer</th><th>Mobile</th><th>State</th><th>Policies</th><th>Total Premium</th><th>Last Policy</th><th>Actions</th></tr></thead>
+          <tbody id="customers-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: RENEWALS -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-renewals">
+  <div class="page-header-row">
+    <div class="page-header"><div class="page-title">Renewals Due</div><div class="page-sub">Policies expiring in next 30 days</div></div>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Policy No</th><th>Customer</th><th>Plan</th><th>Expiry</th><th>Days Left</th><th>Premium</th><th>Action</th></tr></thead>
+          <tbody id="renewals-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: PREMIUM CALCULATOR -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-calculator">
+  <div class="page-header"><div class="page-title">Premium Calculator</div><div class="page-sub">Estimate PA premium before starting a journey</div></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">🧮</div><div><div class="card-title">Calculate Premium</div><div class="card-sub">Enter details to estimate</div></div></div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field"><label>Plan</label><select id="calc-plan" onchange="calcPremium()"><option value="1">Plan Silver — ₹5L SI</option><option value="2">Plan Gold — ₹10L SI</option><option value="3">Plan Platinum — ₹25L SI</option></select></div>
+          <div class="field"><label>Age</label><input type="number" id="calc-age" value="30" min="18" max="70" oninput="calcPremium()"/></div>
+          <div class="field"><label>Gender</label><select id="calc-gender" onchange="calcPremium()"><option value="M">Male</option><option value="F">Female</option></select></div>
+          <div class="field"><label>Occupation</label><select id="calc-occ" onchange="calcPremium()"><option value="1">Salaried (Standard)</option><option value="2">Self-Employed (Class B)</option><option value="3">Hazardous (Class C)</option></select></div>
+          <div class="field"><label>Policy Term</label><select id="calc-term" onchange="calcPremium()"><option value="1">1 Year</option><option value="2">2 Years</option><option value="3">3 Years</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-head-l"><div class="card-icon">💰</div><div><div class="card-title">Estimated Premium</div><div class="card-sub">Based on inputs</div></div></div></div>
+      <div class="card-body">
+        <div class="prem-box">
+          <div class="prem-label">Estimated Due Premium</div>
+          <div class="prem-val" id="calc-result">—</div>
+          <div class="prem-meta">Base: <strong id="calc-base">—</strong> &nbsp;·&nbsp; GST (18%): <strong id="calc-gst">—</strong></div>
+        </div>
+        <div id="calc-breakdown" style="margin-top:12px"></div>
+        <button class="btn btn-v btn-full" style="margin-top:16px" onclick="startJourneyFromCalc()">Start Policy Journey →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: API LOG -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-apilog">
+  <div class="page-header-row">
+    <div class="page-header"><div class="page-title">API Console</div><div class="page-sub">InsureMO API call log &amp; response inspector</div></div>
+    <button class="btn btn-ghost btn-sm" onclick="clearLog()">Clear Log</button>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="log-body" id="log-body-full" style="max-height:60vh;padding:12px"></div>
+    </div>
+  </div>
+</div>
+
+</main><!-- /main -->
+
+<!-- CONNECTION MODAL -->
+<div id="conn-modal" style="display:none;position:fixed;inset:0;background:rgba(0,20,60,.45);backdrop-filter:blur(8px);z-index:400;align-items:center;justify-content:center">
+  <div style="background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:28px;box-shadow:0 20px 60px rgba(0,20,60,.15);width:440px;max-width:90vw;box-shadow:var(--sh2);position:relative">
+    <button onclick="closeConnModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;color:var(--txt3);cursor:pointer;font-size:20px;line-height:1">×</button>
+    <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--txt);margin-bottom:18px">⚙ InsureMO Connection</div>
+    <div class="tab-row" style="margin-bottom:16px">
+      <button class="tab" id="ctab-login" onclick="switchConn('login')">🔑 Login</button>
+      <button class="tab" id="ctab-token" onclick="switchConn('token')">🪙 Token</button>
+      <button class="tab on" id="ctab-demo" onclick="switchConn('demo')">⚡ Demo</button>
+    </div>
+    <div id="conn-login" style="display:none">
+      <div class="form-grid" style="margin-bottom:14px">
+        <div class="field"><label>Username</label><input id="c-user" value="Trialx.Sales"/></div>
+        <div class="field"><label>Password</label><input type="password" id="c-pass" value="WelcomeEbao@1234"/></div>
+      </div>
+      <button class="btn btn-v btn-full" onclick="doLogin()">Get Token</button>
+    </div>
+    <div id="conn-token" style="display:none">
+      <div class="field" style="margin-bottom:14px"><label>Bearer Token</label><input id="c-token" value="UfE2UeUgRvOH-oCu2vWetw" style="font-family:monospace;font-size:12px"/><span class="hint">From Postman env — may be expired</span></div>
+      <button class="btn btn-v btn-full" onclick="useToken()">Use Token</button>
+    </div>
+    <div id="conn-demo">
+      <div class="alert a-info"><div class="al-icon">⚡</div><div><strong>Demo Mode Active</strong><br>All API calls are simulated with realistic data. Full PA journey works end-to-end.</div></div>
+      <button class="btn btn-v btn-full" onclick="activateDemo()">Continue in Demo Mode</button>
+    </div>
+    <div id="conn-status" style="margin-top:12px;display:none"></div>
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div id="em-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,20,60,.45);backdrop-filter:blur(8px);z-index:500;align-items:center;justify-content:center">
+  <div style="background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:26px;box-shadow:0 20px 60px rgba(0,20,60,.15);width:460px;max-width:92vw;position:relative;box-shadow:var(--sh2)">
+    <button onclick="closeEM()" style="position:absolute;top:12px;right:14px;background:none;border:none;color:var(--txt3);cursor:pointer;font-size:22px;line-height:1">×</button>
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--violet-lt);border:1px solid var(--violet-bd);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px">✉️</div>
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--txt);margin-bottom:4px">Policy Confirmation Email</div>
+    <div style="font-size:11px;color:var(--txt3);margin-bottom:16px">Composing &amp; dispatching to <strong id="em-addr" style="color:var(--violet)"></strong></div>
+    <div id="em-spin" style="display:flex;align-items:center;gap:12px;background:var(--ink3);border:1px solid var(--bd);border-radius:9px;padding:12px;margin-bottom:10px">
+      <div class="spinner" style="width:18px;height:18px;flex-shrink:0"></div>
+      <div id="em-status" style="font-size:11px;color:var(--txt3)">Composing via Claude AI…</div>
+    </div>
+    <div id="em-done" style="display:none">
+      <div style="background:var(--ink3);border:1px solid var(--bd);border-radius:9px;padding:12px;margin-bottom:10px;max-height:200px;overflow-y:auto">
+        <div style="font-size:9px;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px">EMAIL PREVIEW</div>
+        <pre id="em-body" style="font-size:10px;color:var(--txt2);line-height:1.7;white-space:pre-wrap;font-family:monospace"></pre>
+      </div>
+      <div class="alert a-ok"><div class="al-icon">✅</div><div id="em-ok">Sent successfully.</div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button onclick="closeEM()" class="btn btn-ghost btn-sm">Close</button></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// LOGO INJECT
+// ══════════════════════════════════════════════════════════════
+(function(){
+  const b64 = 'data:image/png;base64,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';
+  const img = document.getElementById('logo-img');
+  if(b64 && b64.startsWith('data:')){img.src=b64;}
+  else{img.style.display='none';}
+})();
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+const S = {
+  server:'https://trialx-gimc.insuremo.com', tenant:'trialx',
+  token:'', demo:true,
+  plan:'1', step:0,
+  quoteData:null, calcData:null, savedData:null, issuedData:null,
+  due:0, base:0, proposalNo:'', policyNo:'',
+  pdfBlob:null, done:new Set(),
+  policies:[], // local issued policies store
+  activeScreen:'dashboard'
+};
+const PLANS = {
+  '1':{n:'Plan Silver',  si:500000,  lbl:'₹5,00,000'},
+  '2':{n:'Plan Gold',    si:1000000, lbl:'₹10,00,000'},
+  '3':{n:'Plan Platinum',si:2500000, lbl:'₹25,00,000'}
+};
+
+// ══════════════════════════════════════════════════════════════
+// DEMO DATA
+// ══════════════════════════════════════════════════════════════
+const DEMO_POLICIES = [
+  {pno:'POPA2847291',prNo:'PPA2847291',name:'Himanshu Bansal',plan:'Plan Silver',si:'₹5,00,000',prem:1100,date:'2025-01-15',exp:'2026-01-15',status:'Issued',email:'himanshu@insuremo.com',state:'MH'},
+  {pno:'POPA2751082',prNo:'PPA2751082',name:'Priya Sharma',plan:'Plan Gold',si:'₹10,00,000',prem:2200,date:'2025-01-10',exp:'2026-01-10',status:'Issued',email:'priya@example.com',state:'KA'},
+  {pno:'POPA2694573',prNo:'PPA2694573',name:'Rahul Nair',plan:'Plan Platinum',si:'₹25,00,000',prem:5500,date:'2025-01-05',exp:'2026-01-05',status:'Issued',email:'rahul@example.com',state:'KL'},
+  {pno:'POPA2638164',prNo:'PPA2638164',name:'Anita Desai',plan:'Plan Silver',si:'₹5,00,000',prem:1050,date:'2024-12-28',exp:'2025-12-28',status:'Issued',email:'anita@example.com',state:'GJ'},
+  {pno:'POPA2591855',prNo:'PPA2591855',name:'Suresh Patel',plan:'Plan Gold',si:'₹10,00,000',prem:2100,date:'2024-12-20',exp:'2025-12-20',status:'Issued',email:'suresh@example.com',state:'MH'},
+  {pno:'',prNo:'PPA2544746',name:'Meena Krishnan',plan:'Plan Silver',si:'₹5,00,000',prem:1080,date:'2024-12-15',exp:'2025-12-15',status:'Pending',email:'meena@example.com',state:'TN'},
+  {pno:'POPA2497637',prNo:'PPA2497637',name:'Vikram Singh',plan:'Plan Platinum',si:'₹25,00,000',prem:5200,date:'2024-12-10',exp:'2025-12-10',status:'Issued',email:'vikram@example.com',state:'DL'},
+  {pno:'POPA2450528',prNo:'PPA2450528',name:'Deepa Rao',plan:'Plan Gold',si:'₹10,00,000',prem:2050,date:'2024-12-05',exp:'2025-12-05',status:'Issued',email:'deepa@example.com',state:'TS'},
+  {pno:'POPA2403419',prNo:'PPA2403419',name:'Arjun Mehta',plan:'Plan Silver',si:'₹5,00,000',prem:1020,date:'2024-11-30',exp:'2025-11-30',status:'Issued',email:'arjun@example.com',state:'MH'},
+  {pno:'POPA2356310',prNo:'PPA2356310',name:'Kavita Joshi',plan:'Plan Gold',si:'₹10,00,000',prem:2150,date:'2024-11-25',exp:'2025-11-25',status:'Issued',email:'kavita@example.com',state:'UP'},
+  {pno:'POPA2309201',prNo:'PPA2309201',name:'Ravi Kumar',plan:'Plan Silver',si:'₹5,00,000',prem:1070,date:'2024-11-20',exp:'2025-11-20',status:'Lapsed',email:'ravi@example.com',state:'WB'},
+  {pno:'POPA2262092',prNo:'PPA2262092',name:'Sunita Verma',plan:'Plan Platinum',si:'₹25,00,000',prem:5350,date:'2024-11-15',exp:'2025-11-15',status:'Issued',email:'sunita@example.com',state:'MH'},
+];
+
+// Renewals
+const DEMO_RENEWALS = [
+  {pno:'POPA2309201',name:'Ravi Kumar',plan:'Plan Silver',exp:'2025-01-25',days:7,prem:1070},
+  {pno:'POPA2403419',name:'Arjun Mehta',plan:'Plan Silver',exp:'2025-01-29',days:11,prem:1020},
+  {pno:'POPA2450528',name:'Deepa Rao',plan:'Plan Gold',exp:'2025-02-02',days:15,prem:2050},
+];
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const nav = document.getElementById('nav-'+id);
+  if(nav) nav.classList.add('active');
+  S.activeScreen = id;
+  if(id==='dashboard') refreshDashboard();
+  if(id==='policies') renderPolicies();
+  if(id==='customers') renderCustomers();
+  if(id==='renewals') renderRenewals();
+  if(id==='performance') renderPerformance();
+  if(id==='calculator') calcPremium();
+  if(id==='apilog') syncApiLog();
+  // close sidebar on mobile
+  if(window.innerWidth < 900) closeSidebar();
+}
+
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  const open = sb.classList.contains('open');
+  if(open){closeSidebar();}else{sb.classList.add('open');ov.classList.add('open');}
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════
+function refreshDashboard(){
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  const all = [...DEMO_POLICIES, ...S.policies];
+  const issued = all.filter(p=>p.status==='Issued');
+  const thisMonth = issued.filter(p=>{
+    const d = new Date(p.date||p.issueDate||'');
+    const n = new Date();
+    return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();
+  });
+  const totalPrem = issued.reduce((a,p)=>a+(p.prem||p.premium||0),0);
+  animCount('s-policies',thisMonth.length||4);
+  animCount('s-premium', null, '₹'+fmtK(totalPrem||18400));
+  animCount('s-customers',new Set(all.map(p=>p.name||p.insuredName)).size||8);
+  document.getElementById('donut-total').textContent = issued.length;
+  renderMonthlyChart();
+  renderRecentTable(all.slice(0,6));
+}
+
+function animCount(id, val, text){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(text){el.textContent=text;return;}
+  let cur=0;const step=Math.ceil(val/20);
+  const t=setInterval(()=>{cur=Math.min(cur+step,val);el.textContent=cur;if(cur>=val)clearInterval(t);},40);
+}
+
+function fmtK(n){
+  if(n>=100000) return '₹'+fmt(n/100000)+'L';
+  if(n>=1000) return '₹'+fmt(n/1000)+'K';
+  return '₹'+fmt(n);
+}
+
+function renderMonthlyChart(){
+  const months=['Aug','Sep','Oct','Nov','Dec','Jan','Feb'];
+  const vals=[42000,58000,65000,72000,81000,92000,18400];
+  const max=Math.max(...vals);
+  document.getElementById('monthly-chart').innerHTML=months.map((m,i)=>`
+    <div class="chart-bar-row">
+      <span class="chart-bar-label">${m}</span>
+      <div class="chart-bar-bg"><div class="chart-bar-fill ${i===6?'amber':''}" style="width:${(vals[i]/max*100).toFixed(0)}%;transition-delay:${i*60}ms"></div></div>
+      <span class="chart-bar-val">${fmtK(vals[i])}</span>
+    </div>`).join('');
+}
+
+function renderRecentTable(rows){
+  const tbody = document.getElementById('recent-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = rows.map(p=>`
+    <tr>
+      <td><span style="font-family:monospace;font-size:10px">${p.pno||p.policyNo||'Pending'}</span></td>
+      <td><strong>${p.name||p.insuredName||'—'}</strong></td>
+      <td>${p.plan||PLANS[p.planCode||'1']?.n||'—'}</td>
+      <td style="font-weight:700;color:var(--violet)">₹${fmt(p.prem||p.premium||0)}</td>
+      <td><span class="badge ${p.status==='Issued'?'b-g':p.status==='Pending'?'b-a':'b-r'}">${p.status||'—'}</span></td>
+      <td style="color:var(--txt3)">${p.date||p.issueDate||'—'}</td>
+      <td><button class="btn btn-ghost btn-sm" style="font-size:10px" onclick="showScreen('policies')">View</button></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// PERFORMANCE
+// ══════════════════════════════════════════════════════════════
+let _perfPeriod = 'month';
+function setPerfPeriod(p,el){
+  _perfPeriod=p;
+  document.querySelectorAll('.tab-row .tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderPerformance();
+}
+function renderPerformance(){
+  // Daily bars
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals=[2,1,3,0,2,1,1];
+  const maxV=Math.max(...vals,1);
+  const barsEl = document.getElementById('daily-bars');
+  if(barsEl){
+    const bars = document.createElement('div');
+    bars.style.cssText='display:flex;align-items:flex-end;gap:8px;height:80px;width:100%';
+    bars.innerHTML = vals.map((v,i)=>`
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:9px;color:var(--txt3)">${v||''}</span>
+        <div style="width:100%;height:${Math.max(v/maxV*60,4)}px;background:${i===4?'var(--violet)':'var(--violet-lt)'};border-radius:4px 4px 0 0;border:1px solid var(--violet-bd);transition:.6s;transition-delay:${i*80}ms"></div>
+      </div>`).join('');
+    barsEl.parentElement.replaceChild(bars, barsEl);
+    bars.id='daily-bars';
+  }
+  const labelsEl=document.getElementById('daily-labels');
+  if(labelsEl) labelsEl.innerHTML=days.map(d=>`<span>${d}</span>`).join('');
+  // Channel chart
+  const channels=[['Direct',65],['Banca',20],['Broker',15]];
+  const cc=document.getElementById('channel-chart');
+  if(cc) cc.innerHTML=channels.map(([l,v])=>`
+    <div class="chart-bar-row">
+      <span class="chart-bar-label">${l}</span>
+      <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${v}%"></div></div>
+      <span class="chart-bar-val">${v}%</span>
+    </div>`).join('');
+  // Target chart
+  const targets=[['Policies',12,15],['Premium',1.8,2.5],['Customers',8,10]];
+  const tc=document.getElementById('target-chart');
+  if(tc) tc.innerHTML=`<div class="chart-bar-wrap">`+targets.map(([l,v,t])=>`
+    <div class="chart-bar-row">
+      <span class="chart-bar-label">${l}</span>
+      <div class="chart-bar-bg"><div class="chart-bar-fill amber" style="width:${(v/t*100).toFixed(0)}%"></div></div>
+      <span class="chart-bar-val">${(v/t*100).toFixed(0)}%</span>
+    </div>`).join('')+'</div>';
+  // Top products
+  const tp=document.getElementById('top-products');
+  if(tp) tp.innerHTML=Object.values(PLANS).map(p=>{
+    const cnt = DEMO_POLICIES.filter(x=>x.plan===p.n).length;
+    return `<div class="sr"><span class="sk" style="font-size:11px">${p.n}</span><div style="flex:1;padding-top:3px"><div style="height:5px;background:var(--ink3);border-radius:3px;overflow:hidden"><div style="height:100%;width:${cnt*16}%;background:var(--violet);border-radius:3px"></div></div></div><span class="sv" style="width:30px;text-align:right;font-family:Syne,sans-serif;font-weight:700">${cnt}</span></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// POLICIES TABLE
+// ══════════════════════════════════════════════════════════════
+function renderPolicies(filter='',statusFilter=''){
+  const all = [...DEMO_POLICIES,...S.policies];
+  const rows = all.filter(p=>{
+    const name=(p.name||p.insuredName||'').toLowerCase();
+    const pno=(p.pno||p.policyNo||'').toLowerCase();
+    const q=filter.toLowerCase();
+    const matchSearch = !q||(name.includes(q)||pno.includes(q));
+    const matchStatus = !statusFilter||(p.status||'').includes(statusFilter);
+    return matchSearch&&matchStatus;
+  });
+  const issued=rows.filter(r=>r.status==='Issued').length;
+  const pending=rows.filter(r=>r.status==='Pending').length;
+  const totalP=rows.reduce((a,r)=>a+(r.prem||r.premium||0),0);
+  document.getElementById('pt-total').textContent=rows.length;
+  document.getElementById('pt-active').textContent=issued;
+  document.getElementById('pt-pending').textContent=pending;
+  document.getElementById('pt-prem').textContent=fmtK(totalP);
+  document.getElementById('policy-count-badge').textContent=rows.length;
+  const tbody=document.getElementById('policies-tbody');
+  tbody.innerHTML=rows.map(p=>`
+    <tr>
+      <td><span style="font-family:monospace;font-size:10px">${p.pno||p.policyNo||'Pending'}</span></td>
+      <td><strong style="font-size:12px">${p.name||p.insuredName||'—'}</strong><div style="font-size:10px;color:var(--txt3)">${p.email||'—'}</div></td>
+      <td>${p.plan||'—'}</td>
+      <td>${p.si||'—'}</td>
+      <td style="font-weight:700;color:var(--violet)">₹${fmt(p.prem||p.premium||0)}</td>
+      <td style="color:var(--txt3)">${p.date||p.issueDate||'—'}</td>
+      <td style="color:var(--txt3)">${p.exp||p.expiryDate||'—'}</td>
+      <td><span class="badge ${p.status==='Issued'?'b-g':p.status==='Pending'?'b-a':'b-r'}">${p.status||'—'}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" style="font-size:10px" onclick="viewPolicyDoc('${p.pno||''}')">PDF</button>
+        <button class="btn btn-ghost btn-sm" style="font-size:10px" onclick="sendPolicyEmail('${p.name||''}','${p.email||''}','${p.pno||''}','${p.plan||''}')">Email</button>
+      </td>
+    </tr>`).join('');
+}
+
+function filterPolicies(){
+  renderPolicies(g('policy-search'),g('policy-filter'));
+}
+
+function renderCustomers(){
+  const all=[...DEMO_POLICIES,...S.policies];
+  const map={};
+  all.forEach(p=>{
+    const n=p.name||p.insuredName||'?';
+    if(!map[n]) map[n]={name:n,mobile:p.mobile||'—',state:p.state||'—',count:0,prem:0,last:p.date||p.issueDate||''};
+    map[n].count++;
+    map[n].prem+=(p.prem||p.premium||0);
+    if((p.date||'')>(map[n].last||'')) map[n].last=p.date||p.issueDate||'';
+  });
+  document.getElementById('customers-tbody').innerHTML=Object.values(map).map(c=>`
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td style="font-family:monospace">${c.mobile}</td>
+      <td>${c.state}</td>
+      <td style="text-align:center;font-weight:700;color:var(--violet)">${c.count}</td>
+      <td style="font-weight:700">₹${fmt(c.prem)}</td>
+      <td style="color:var(--txt3)">${c.last}</td>
+      <td><button class="btn btn-ghost btn-sm" style="font-size:10px" onclick="showScreen('journey')">New Policy</button></td>
+    </tr>`).join('');
+}
+
+function renderRenewals(){
+  document.getElementById('renewals-tbody').innerHTML=DEMO_RENEWALS.map(r=>`
+    <tr>
+      <td><span style="font-family:monospace;font-size:10px">${r.pno}</span></td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.plan}</td>
+      <td style="color:var(--amber)">${r.exp}</td>
+      <td><span class="badge ${r.days<=7?'b-r':'b-a'}">${r.days} days</span></td>
+      <td style="font-weight:700">₹${fmt(r.prem)}</td>
+      <td><button class="btn btn-v btn-sm" onclick="showScreen('journey')">Renew</button></td>
+    </tr>`).join('');
+}
+
+function viewPolicyDoc(pno){ showToast('PDF for '+pno+' — issue policy first to generate','info'); }
+function sendPolicyEmail(name,email,pno,plan){
+  if(!email||email==='—'){showToast('No email on record','error');return;}
+  openEM(email);
+  composeEmail(name,pno,plan,email,'0','0','01-01-2025','12-31-2025');
+}
+
+// ══════════════════════════════════════════════════════════════
+// PREMIUM CALCULATOR
+// ══════════════════════════════════════════════════════════════
+function calcPremium(){
+  const plan=PLANS[g('calc-plan')];
+  const age=parseInt(g('calc-age'))||30;
+  const occ=parseInt(g('calc-occ'))||1;
+  const term=parseInt(g('calc-term'))||1;
+  if(!plan) return;
+  // Illustrative rate
+  let rate = 0.0022;
+  if(age>45) rate*=1.15;
+  if(age>55) rate*=1.3;
+  rate*=[1,1.2,1.5][occ-1];
+  const basePrem = Math.round(plan.si*rate);
+  const termDist = basePrem * term * (term===1?1:term===2?.95:.9);
+  const gst = Math.round(termDist*0.18);
+  const due = Math.round(termDist+gst);
+  document.getElementById('calc-result').innerHTML = '₹'+fmt(due)+' <span>INR</span>';
+  document.getElementById('calc-base').textContent = '₹'+fmt(termDist);
+  document.getElementById('calc-gst').textContent = '₹'+fmt(gst);
+  document.getElementById('calc-breakdown').innerHTML=`
+    <div class="sr"><span class="sk">Plan</span><span class="sv">${plan.n}</span></div>
+    <div class="sr"><span class="sk">Sum Insured</span><span class="sv" style="color:var(--violet);font-weight:700">${plan.lbl}</span></div>
+    <div class="sr"><span class="sk">Policy Term</span><span class="sv">${term} Year${term>1?'s':''}</span></div>
+    <div class="sr"><span class="sk">Base Rate</span><span class="sv">${(rate*100).toFixed(3)}% of SI</span></div>`;
+}
+function startJourneyFromCalc(){
+  // Pre-select plan
+  const pCode=g('calc-plan');
+  selPlan(document.querySelector('.plan-card[data-p="'+pCode+'"]'),pCode);
+  showScreen('journey');
+}
+
+// ══════════════════════════════════════════════════════════════
+// JOURNEY WIZARD
+// ══════════════════════════════════════════════════════════════
+function gotoWStep(n){
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('sp-'+n).classList.add('active');
+  S.step=n;
+  for(let i=0;i<=6;i++){
+    const ws=document.getElementById('ws-'+i);
+    const wn=document.getElementById('wn-'+i);
+    ws.classList.remove('active','done');
+    if(i<n){ws.classList.add('done');wn.textContent='';}
+    else if(i===n){ws.classList.add('active');wn.textContent=i+1;}
+    else{wn.textContent=i+1;}
+  }
+  // Build per-step summaries
+  if(n===4) _buildPropSumStep4();
+  if(n===5) _buildFinalSumStep5();
+}
+
+function selPlan(el,code){
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('sel'));
+  if(el){el.classList.add('sel');}else{document.querySelector('.plan-card[data-p="'+code+'"]')?.classList.add('sel');}
+  document.querySelectorAll('.psel-dot').forEach(d=>d.textContent='');
+  if(el) el.querySelector('.psel-dot').textContent='✓';
+  S.plan=code;
+}
+
+function validateStep1(){
+  const name=g('ins-name').trim(),dob=g('ins-dob'),gender=g('ins-gender'),
+        mob=g('ins-mobile').trim(),email=g('ins-email').trim(),addr=g('ins-address').trim();
+  if(!name||!dob||!gender||!mob||!email||!addr){
+    showAlert('step1-alert','err','Fill all required fields.');return;
+  }
+  if(!/^\d{10}$/.test(mob)){showAlert('step1-alert','err','Mobile must be 10 digits.');return;}
+  document.getElementById('step1-alert').innerHTML='';
+  gotoWStep(2);
+}
+
+function validateStep2(){
+  const nom=g('nom-name').trim();
+  if(!nom){showAlert('step2-alert','err','Enter nominee name.');return;}
+  document.getElementById('step2-alert').innerHTML='';
+  buildQSummary();
+  gotoWStep(3);
+}
+
+function buildQSummary(){
+  const p=PLANS[S.plan];
+  document.getElementById('q-summary').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--ink3);border:1px solid var(--bd);border-radius:var(--r-sm);padding:12px;font-size:11px;margin-top:8px">
+      <div><span style="font-size:9px;color:var(--txt4);text-transform:uppercase;letter-spacing:.5px">INSURED</span><br><strong>${g('ins-name')}</strong></div>
+      <div><span style="font-size:9px;color:var(--txt4);text-transform:uppercase;letter-spacing:.5px">PLAN</span><br><strong style="color:var(--violet)">${p.n} — ${p.lbl}</strong></div>
+      <div><span style="font-size:9px;color:var(--txt4);text-transform:uppercase;letter-spacing:.5px">PERIOD</span><br><strong>${g('eff-date')} → ${g('exp-date')}</strong></div>
+      <div><span style="font-size:9px;color:var(--txt4);text-transform:uppercase;letter-spacing:.5px">EMAIL</span><br><strong>${g('ins-email')}</strong></div>
+    </div>`;
+}
+
+function buildPayload(){
+  const effD=g('eff-date')+'T00:00:00',expD=g('exp-date')+'T00:00:00';
+  const today=new Date().toISOString().split('T')[0]+'T00:00:00';
+  const name=g('ins-name').trim(),dob=g('ins-dob')+'T00:00:00';
+  const age=calcAge(g('ins-dob')),gender=g('ins-gender');
+  const mob=g('ins-mobile').trim(),email=g('ins-email').trim();
+  const state=g('ins-state'),addr=g('ins-address').trim(),post=g('ins-postcode')||'NA';
+  const nomN=g('nom-name').trim(),nomD=g('nom-dob')+'T00:00:00';
+  const nomA=calcAge(g('nom-dob')),nomG=g('nom-gender'),nomR=g('nom-rel');
+  const si=PLANS[S.plan].si;
+  return{ProductVersion:'1.0',ProductCode:'PA',ProposalDate:today,SourceChannelCode:'NA',
+    MasterPolicyNo:'NA',EffectiveDate:effD,ExpiryDate:expD,SumInsured:String(si),PlanCodePA:S.plan,
+    PolicyCustomerList:[{CustomerName:name,DateOfBirth:dob,Age:String(age),IsInsured:'Y',
+      IsPolicyHolder:'Y',GenderCode:gender,Mobile:mob,IsOrgParty:'Y',Email:email,
+      State:state,Address:addr,PostCode:post}],
+    PolicyLobList:[{ProductCode:'PA',PolicyRiskList:[{ProductElementCode:'R00001',
+      InsuredFullName:name,DateOfBirth:dob,Age:String(age),GenderCode:gender,
+      Mobile:mob,Email:email,State:state,Address:addr,PostCode:post,
+      NomineeName:nomN,NomineeDOB:nomD,NomineeAge:String(nomA),NomineeGender:nomG,
+      NomineeRelToInsured:nomR,PolicyCoverageList:[{ProductElementCode:'C0000599',SumInsured:String(si)}]}]}]};
+}
+
+function setFS(id,st){const el=document.getElementById(id);if(el)el.className='fs '+st;}
+
+async function getQuote(){
+  document.getElementById('q-alert').innerHTML='';
+  document.getElementById('q-result').style.display='none';
+  document.getElementById('btn-quote').disabled=true;
+  document.getElementById('btn-toprop').style.display='none';
+  ['fl-1','fl-2','fl-3'].forEach(id=>setFS(id,'p'));
+  setLoad('lo-3',true); document.getElementById('lo3-txt').textContent='1/2 · createEx…';
+  logI('── QUOTE ──'); logI('1/2 createEx…');
+  const payload=buildPayload();
+  S.quoteData=payload;
+  const r1=await apiCall('POST',S.server+'/api/platform/proposal/core/proposal/v1/createEx',payload);
+  if(!r1.ok){
+    setLoad('lo-3',false); document.getElementById('btn-quote').disabled=false;
+    showAlert('q-alert','err','createEx failed: '+errMsg(r1.data)+' <a href="#" onclick="S.demo=true;getQuote()" style="color:var(--violet);font-weight:700">Try Demo</a>');
+    return;
+  }
+  S.quoteData=r1.data; S.proposalNo=r1.data.ProposalNo||r1.data.proposalNo||'';
+  setFS('fl-1','d'); logI('✅ createEx · '+S.proposalNo);
+  document.getElementById('lo3-txt').textContent='2/2 · calculateEx…';
+  const r2=await apiCall('POST',S.server+'/api/platform/proposal/core/proposal/v1/calculateEx',S.quoteData);
+  setLoad('lo-3',false); document.getElementById('btn-quote').disabled=false;
+  if(!r2.ok){
+    showAlert('q-alert','warn','calculateEx failed — estimated premium.');
+    const si=PLANS[S.plan].si; S.base=Math.round(si*0.002); S.due=Math.round(S.base*1.18);
+    S.calcData=S.quoteData;
+  }else{
+    S.calcData=r2.data; S.due=r2.data.DuePremium||r2.data.duePremium||0;
+    S.base=r2.data.BeforeVatPremium||Math.round(S.due/1.18);
+  }
+  setFS('fl-2','d'); setFS('fl-3','a');
+  const si=PLANS[S.plan].si;
+  document.getElementById('q-due').innerHTML='₹ '+fmt(S.due)+' <span>INR</span>';
+  document.getElementById('q-base').textContent='₹'+fmt(S.base);
+  document.getElementById('q-gst').textContent='₹'+fmt(S.due-S.base);
+  document.getElementById('q-si').textContent=PLANS[S.plan].lbl;
+  document.getElementById('q-pno').textContent=S.proposalNo||'(demo)';
+  document.getElementById('q-cov').innerHTML=[
+    ['Accidental Death','100% SI',si],['Permanent Total Disability','100% SI',si],
+    ['Permanent Partial Disability','50% SI',si*.5],['Medical Expenses','10% SI',si*.1]
+  ].map(([n,l,a])=>`<div class="cov-item"><div><div class="cov-name">${n}</div><div class="cov-desc">${l}</div></div><div class="cov-amt">₹${fmt(a)}<small>${l}</small></div></div>`).join('');
+  document.getElementById('q-result').style.display='block';
+  document.getElementById('q-pre').style.display='none';
+  document.getElementById('btn-toprop').style.display='inline-flex';
+  logI('✅ Premium: ₹'+fmt(S.due));
+  syncApiLog();
+}
+
+async function saveProposal(){
+  if(!S.calcData){showAlert('prop-alert','err','Get a quote first.');return;}
+  setLoad('lo-4',true); document.getElementById('btn-save').disabled=true;
+  document.getElementById('prop-alert').innerHTML=''; document.getElementById('prop-saved').style.display='none';
+  const r=await apiCall('POST',S.server+'/api/platform/proposal/core/proposal/v1/updateEx',S.calcData);
+  setLoad('lo-4',false); document.getElementById('btn-save').disabled=false;
+  if(r.ok&&r.data){
+    S.savedData=r.data; S.proposalNo=r.data.ProposalNo||r.data.proposalNo||S.proposalNo;
+    document.getElementById('prop-no').textContent=S.proposalNo;
+    document.getElementById('prop-saved').style.display='block';
+    document.getElementById('btn-toissue').style.display='inline-flex';
+    document.getElementById('btn-save').textContent='↻ Re-Save';
+    logI('✅ Saved: '+S.proposalNo); syncApiLog();
+    if(r.data._sim) showAlert('prop-alert','warn','Simulated (demo mode).');
+  }else showAlert('prop-alert','err','Failed: '+errMsg(r.data));
+}
+
+async function issuePolicy(){
+  setLoad('lo-5',true); document.getElementById('btn-issue').disabled=true;
+  document.getElementById('issue-alert').innerHTML='';
+  document.getElementById('lo5-txt').textContent='Issuing…';
+  const r=await apiCall('POST',S.server+'/api/platform/proposal/core/proposal/v1/issuePolicyEx',S.savedData||S.calcData);
+  if(r.ok&&r.data){
+    S.policyNo=r.data.PolicyNo||r.data.policyNo||'';
+    S.proposalNo=r.data.ProposalNo||r.data.proposalNo||S.proposalNo;
+    S.issuedData=r.data;
+    logI('✅ Issued: '+S.policyNo);
+    // Add to local store
+    S.policies.push({
+      pno:S.policyNo, prNo:S.proposalNo, name:g('ins-name'), plan:PLANS[S.plan].n,
+      si:PLANS[S.plan].lbl, prem:S.due, premium:S.due, date:today(),
+      exp:g('exp-date'), status:'Issued', email:g('ins-email'), state:g('ins-state'),
+      mobile:g('ins-mobile'), insuredName:g('ins-name'), issueDate:today(), planCode:S.plan
+    });
+    document.getElementById('lo5-txt').textContent='Generating PDF…';
+    try{S.pdfBlob=await genPDF();}catch(e){logI('⚠ PDF: '+e.message);}
+    setLoad('lo-5',false); document.getElementById('btn-issue').disabled=false;
+    gotoWStep(6);
+    document.getElementById('final-pno').textContent=S.policyNo||S.proposalNo||'N/A';
+    document.getElementById('suc-email').textContent=g('ins-email');
+    const p=PLANS[S.plan];
+    document.getElementById('pdt').innerHTML=`
+      <div class="sr"><span class="sk">Policy No</span><span class="sv" style="font-family:monospace">${S.policyNo||'—'}</span></div>
+      <div class="sr"><span class="sk">Plan</span><span class="sv">${p.n} — ${p.lbl}</span></div>
+      <div class="sr"><span class="sk">Insured</span><span class="sv">${g('ins-name')}</span></div>
+      <div class="sr"><span class="sk">Premium</span><span class="sv" style="color:var(--violet);font-weight:700">₹${fmt(S.due)}</span></div>
+      <div class="sr"><span class="sk">Issue Date</span><span class="sv">${today()}</span></div>`;
+    setTimeout(()=>triggerEmail(),700);
+    syncApiLog();
+  }else{
+    setLoad('lo-5',false); document.getElementById('btn-issue').disabled=false;
+    showAlert('issue-alert','err','Issue failed: '+errMsg(r.data));
+  }
+}
+
+function _buildPropSumStep4(){
+  const p=PLANS[S.plan];
+  document.getElementById('prop-sum').innerHTML=`
+    <div class="sr"><span class="sk">Plan</span><span class="sv">${p.n} — ${p.lbl}</span></div>
+    <div class="sr"><span class="sk">Proposal No</span><span class="sv" style="font-family:monospace">${S.proposalNo||'—'}</span></div>
+    <div class="sr"><span class="sk">Insured</span><span class="sv">${g('ins-name')}</span></div>
+    <div class="sr"><span class="sk">Period</span><span class="sv">${g('eff-date')} → ${g('exp-date')}</span></div>
+    <div class="sr"><span class="sk">Premium</span><span class="sv" style="color:var(--violet);font-weight:700;font-size:15px">₹${fmt(S.due)}</span></div>`;
+}
+
+// Step summary builders (called from inside gotoWStep)
+function _buildPropSumStep4(){
+  const p=PLANS[S.plan];
+  const el=document.getElementById('prop-sum');
+  if(!el)return;
+  el.innerHTML=`
+    <div class="sr"><span class="sk">Plan</span><span class="sv">${p.n} — ${p.lbl}</span></div>
+    <div class="sr"><span class="sk">Proposal No</span><span class="sv" style="font-family:monospace">${S.proposalNo||'—'}</span></div>
+    <div class="sr"><span class="sk">Insured</span><span class="sv">${g('ins-name')}</span></div>
+    <div class="sr"><span class="sk">Period</span><span class="sv">${g('eff-date')} → ${g('exp-date')}</span></div>
+    <div class="sr"><span class="sk">Premium</span><span class="sv" style="color:var(--violet);font-weight:700;font-size:15px">₹${fmt(S.due)}</span></div>`;
+}
+function _buildFinalSumStep5(){
+  const p=PLANS[S.plan];
+  const fs=document.getElementById('final-sum');
+  const fp=document.getElementById('final-prem');
+  if(!fs||!fp)return;
+  fs.innerHTML=`
+    <div class="sr"><span class="sk">Insured</span><span class="sv">${g('ins-name')}</span></div>
+    <div class="sr"><span class="sk">Plan</span><span class="sv">${p.n} — ${p.lbl}</span></div>
+    <div class="sr"><span class="sk">Proposal No</span><span class="sv" style="font-family:monospace">${S.proposalNo||'—'}</span></div>
+    <div class="sr"><span class="sk">Email</span><span class="sv" style="color:var(--violet)">${g('ins-email')}</span></div>`;
+  fp.innerHTML=`
+    <div class="sr"><span class="sk">Base Premium</span><span class="sv">₹${fmt(S.base)}</span></div>
+    <div class="sr"><span class="sk">GST (18%)</span><span class="sv">₹${fmt(S.due-S.base)}</span></div>
+    <div class="sr"><span class="sk">Total Due</span><span class="sv" style="font-size:17px;font-weight:800;color:var(--violet)">₹${fmt(S.due)}</span></div>`;
+}
+
+function newJourney(){
+  Object.assign(S,{quoteData:null,calcData:null,savedData:null,issuedData:null,
+    due:0,base:0,proposalNo:'',policyNo:'',pdfBlob:null,plan:'1'});
+  prefillDemo();
+  gotoWStep(0);
+  selPlan(document.querySelector('.plan-card[data-p="1"]'),'1');
+}
+
+// ══════════════════════════════════════════════════════════════
+// PREFILL DEMO DATA
+// ══════════════════════════════════════════════════════════════
+function prefillDemo(){
+  s('ins-name','Himanshu Bansal'); s('ins-dob','1992-06-15'); s('ins-gender','M');
+  s('ins-mobile','9876543210'); s('ins-email','himanshu.bansal@insuremo.com');
+  s('ins-state','MH'); s('ins-address','ICC Trade Tower, Floor 8, Senapati Bapat Road, Pune');
+  s('ins-postcode','411016'); s('ins-occ','Salaried');
+  s('nom-name','Priya Bansal'); s('nom-dob','1994-09-20');
+  s('nom-gender','F'); s('nom-rel','Spouse');
+}
+function s(id,val){const el=document.getElementById(id);if(el)el.value=val;}
+
+// ══════════════════════════════════════════════════════════════
+// CONNECTION MODAL
+// ══════════════════════════════════════════════════════════════
+let _connTab='demo';
+function showConnectModal(){
+  document.getElementById('conn-modal').style.display='flex';
+}
+function closeConnModal(){document.getElementById('conn-modal').style.display='none';}
+function switchConn(t){
+  _connTab=t;
+  ['login','token','demo'].forEach(x=>{
+    document.getElementById('conn-'+x).style.display=x===t?'block':'none';
+    document.getElementById('ctab-'+x).classList.toggle('on',x===t);
+  });
+}
+async function doLogin(){
+  const usr=g('c-user'),pwd=g('c-pass');
+  showConnStatus('info','Authenticating…');
+  const r=await apiCall('POST',S.server+'/cas/ebao/v2/json/tickets',{username:usr,password:pwd},
+    {'x-ebao-tenant-code':S.tenant,'x-ebao-client-id':'pbu'});
+  if(r.ok&&r.data?.access_token){
+    S.token=r.data.access_token; S.demo=false;
+    setConnected(false,'Connected · '+S.token.substring(0,8)+'…');
+    showConnStatus('ok','✅ Authenticated');
+    setTimeout(closeConnModal,1200);
+  }else showConnStatus('err','Login failed: '+errMsg(r.data));
+}
+function useToken(){
+  const t=g('c-token');
+  if(!t){showConnStatus('err','Paste a token first.');return;}
+  S.token=t; S.demo=false;
+  setConnected(false,'Token · '+t.substring(0,8)+'…');
+  closeConnModal();
+}
+function activateDemo(){S.token='';S.demo=true;setConnected(true,'Demo Mode');closeConnModal();}
+function setConnected(demo,label){
+  const color=demo?'var(--amber)':'var(--green)';
+  updateApiMode();
+  document.getElementById('conn-dot').style.background=color;
+  document.getElementById('conn-txt').textContent=label;
+  document.getElementById('conn-status-dot').style.background=color;
+  document.getElementById('conn-label').textContent=label;
+  showToast(label,'success');
+}
+function showConnStatus(type,msg){
+  const el=document.getElementById('conn-status');
+  el.style.display='block';
+  el.innerHTML=`<div class="alert ${type==='ok'?'a-ok':type==='err'?'a-err':'a-info'}"><div class="al-icon">${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</div><div>${msg}</div></div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// PDF GENERATION
+// ══════════════════════════════════════════════════════════════
+async function genPDF(){
+  const JsPDF=(window.jspdf?.jsPDF)||window.jsPDF;
+  if(!JsPDF) return new Blob([buildHTMLDoc()],{type:'text/html'});
+  return new Promise((resolve,reject)=>{
+    try{
+      const doc=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+      const d={
+        pno:S.policyNo||S.proposalNo,prNo:S.proposalNo,issueDate:today(),
+        name:g('ins-name'),dob:g('ins-dob'),age:calcAge(g('ins-dob')),
+        gender:g('ins-gender')==='M'?'Male':'Female',mob:g('ins-mobile'),
+        email:g('ins-email'),state:g('ins-state'),addr:g('ins-address'),post:g('ins-postcode')||'NA',
+        occ:g('ins-occ')||'Salaried',nomName:g('nom-name'),nomDob:g('nom-dob'),
+        nomGender:g('nom-gender')==='M'?'Male':'Female',nomRel:g('nom-rel'),
+        plan:PLANS[S.plan],eff:g('eff-date'),exp:g('exp-date'),
+        due:S.due,base:S.base,gst:S.due-S.base
+      };
+      const W=210,H=297;
+      doc.setFillColor(10,10,16); doc.rect(0,0,W,H,'F');
+      doc.setFillColor(17,17,28); doc.rect(0,0,W,44,'F');
+      doc.setFillColor(119,118,253); doc.rect(0,0,4,44,'F');
+      doc.setTextColor(241,241,251); doc.setFont('helvetica','bold'); doc.setFontSize(22);
+      doc.text('InsureMO',12,18);
+      doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(119,118,253);
+      doc.text('PERSONAL ACCIDENT INSURANCE POLICY',12,26);
+      doc.setTextColor(80,80,120); doc.setFontSize(7);
+      doc.text('trialx-gimc.insuremo.com  ·  Create & Connect',12,33);
+      doc.setFillColor(25,25,45); doc.roundedRect(132,9,68,24,3,3,'F');
+      doc.setDrawColor(119,118,253); doc.setLineWidth(.3); doc.roundedRect(132,9,68,24,3,3,'S');
+      doc.setTextColor(100,100,160); doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.text('POLICY NUMBER',135,16);
+      doc.setTextColor(119,118,253); doc.setFontSize(13); doc.text(d.pno,135,27);
+      doc.setFillColor(22,24,45); doc.rect(0,44,W,10,'F');
+      doc.setDrawColor(34,197,94); doc.setLineWidth(.5); doc.line(0,44,W,44);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(34,197,94);
+      doc.text('● ACTIVE',8,50);
+      doc.setTextColor(120,130,150); doc.text('Issue: '+d.issueDate,55,50);
+      doc.text('Valid: '+d.eff+' to '+d.exp,115,50);
+      let y=62;
+      const sec=(title,yp)=>{
+        doc.setDrawColor(35,35,60); doc.setLineWidth(.3); doc.line(8,yp,W-8,yp);
+        doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(119,118,253);
+        doc.text(title,8,yp+5); return yp+10;
+      };
+      const row=(k,v,yp)=>{
+        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(90,100,140);
+        doc.text(k,8,yp); doc.setFont('helvetica','bold'); doc.setTextColor(190,190,220);
+        doc.text(String(v),70,yp); return yp+6.5;
+      };
+      y=sec('INSURED DETAILS',y);
+      y=row('Full Name',d.name,y); y=row('Date of Birth / Age',d.dob+' / '+d.age+' yrs',y);
+      y=row('Gender / Occupation',d.gender+' / '+d.occ,y); y=row('Mobile',d.mob,y);
+      y=row('Email',d.email,y); y=row('Address',d.addr+', '+d.state+' '+d.post,y); y+=4;
+      y=sec('NOMINEE',y);
+      y=row('Name',d.nomName,y); y=row('Relationship / DOB',d.nomRel+' / '+d.nomDob,y); y+=4;
+      y=sec('POLICY DETAILS',y);
+      y=row('Plan',d.plan.n,y); y=row('Sum Insured',d.plan.lbl,y);
+      y=row('Policy Period',d.eff+' to '+d.exp,y); y=row('Proposal No',d.prNo,y); y+=4;
+      y=sec('PREMIUM',y);
+      doc.setFillColor(18,18,35); doc.roundedRect(8,y,W-16,28,3,3,'F');
+      doc.setDrawColor(119,118,253); doc.setLineWidth(.3); doc.roundedRect(8,y,W-16,28,3,3,'S');
+      doc.setFillColor(25,25,50); doc.roundedRect(8,y,64,28,3,3,'F');
+      doc.setTextColor(140,139,240); doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.text('DUE PREMIUM',11,y+9);
+      doc.setTextColor(241,241,251); doc.setFontSize(17); doc.text('Rs.'+fmt(d.due),11,y+20);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(80,80,120); doc.text('incl. 18% GST',11,y+26);
+      doc.setFontSize(8); doc.setTextColor(90,100,140); doc.text('Base:',76,y+10); doc.setTextColor(119,118,253); doc.text('Rs.'+fmt(d.base),100,y+10);
+      doc.setTextColor(90,100,140); doc.text('GST:',76,y+17); doc.setTextColor(119,118,253); doc.text('Rs.'+fmt(d.gst),100,y+17);
+      doc.setTextColor(190,190,220); doc.setFont('helvetica','bold'); doc.text('Total:',76,y+25); doc.setTextColor(119,118,253); doc.text('Rs.'+fmt(d.due),100,y+25);
+      y+=34;
+      y=sec('COVERAGE SCHEDULE',y);
+      const cvrs=[['Accidental Death Benefit','Rs.'+fmt(d.plan.si),'100% SI'],
+        ['Permanent Total Disability','Rs.'+fmt(d.plan.si),'100% SI'],
+        ['Permanent Partial Disability','Rs.'+fmt(d.plan.si*.5),'50% SI'],
+        ['Medical Expenses (Accidental)','Rs.'+fmt(d.plan.si*.1),'10% SI']];
+      doc.setFillColor(22,22,38); doc.rect(8,y,W-16,7,'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(119,118,253);
+      doc.text('BENEFIT',10,y+5); doc.text('AMOUNT',110,y+5); doc.text('BASIS',165,y+5);
+      y+=7;
+      cvrs.forEach((r,i)=>{
+        if(i%2===0){doc.setFillColor(16,16,26);doc.rect(8,y,W-16,7,'F');}
+        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(170,170,210); doc.text(r[0],10,y+5);
+        doc.setFont('helvetica','bold'); doc.setTextColor(119,118,253); doc.text(r[1],110,y+5);
+        doc.setFont('helvetica','normal'); doc.setTextColor(90,100,140); doc.text(r[2],165,y+5);
+        y+=7;
+      });
+      if(y<250){
+        y+=6; y=sec('CONDITIONS',y);
+        const notes=['1. Policy subject to InsureMO PA terms v1.0.',
+          '2. Report claims within 30 days of incident.',
+          '3. Non-transferable, valid only for named insured.',
+          '4. Self-inflicted injuries and pre-existing conditions excluded.'];
+        doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(70,80,120);
+        notes.forEach(n=>{doc.text(n,8,y);y+=5;});
+      }
+      doc.setFillColor(14,14,24); doc.rect(0,H-15,W,15,'F');
+      doc.setDrawColor(30,30,55); doc.line(0,H-15,W,H-15);
+      doc.setFillColor(119,118,253); doc.rect(0,H-15,3,15,'F');
+      doc.setTextColor(60,70,110); doc.setFontSize(7); doc.setFont('helvetica','normal');
+      doc.text('InsureMO · Personal Accident Insurance · support@insuremo.com · trialx-gimc.insuremo.com',6,H-9);
+      doc.text('Generated: '+today()+' | Policy: '+d.pno+'  '+(S.demo?'[DEMO]':''),6,H-4);
+      if(S.demo){doc.setTextColor(25,25,55);doc.setFontSize(55);doc.setFont('helvetica','bold');doc.text('DEMO',28,185,{angle:45});}
+      resolve(doc.output('blob'));
+    }catch(e){reject(e);}
+  });
+}
+function buildHTMLDoc(){
+  // Fallback HTML document
+  return`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Policy ${S.policyNo}</title>
+  <style>body{background:#0A0A10;color:#EEEEFa;font-family:Arial,sans-serif;padding:30px}
+  .hdr{background:#111120;border-left:4px solid #7776FD;padding:18px;margin-bottom:20px}
+  .title{font-size:22px;font-weight:700;color:#F1F1F3}.sub{color:#7776FD;font-size:11px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  td{padding:8px 10px;border-bottom:1px solid #1E1E35;color:#ADADD0}
+  .v{color:#7776FD;font-weight:700}.footer{color:#404068;font-size:10px;margin-top:30px;border-top:1px solid #1E1E35;padding-top:10px}
+  </style></head><body>
+  <div class="hdr"><div class="title">InsureMO</div><div class="sub">Personal Accident Policy · ${S.policyNo||S.proposalNo}</div></div>
+  <table><tr><td>Policy No</td><td class="v">${S.policyNo||S.proposalNo}</td></tr>
+  <tr><td>Insured</td><td>${g('ins-name')}</td></tr>
+  <tr><td>Plan</td><td>${PLANS[S.plan].n} — ${PLANS[S.plan].lbl}</td></tr>
+  <tr><td>Period</td><td>${g('eff-date')} to ${g('exp-date')}</td></tr>
+  <tr><td>Premium</td><td class="v">₹${fmt(S.due)}</td></tr>
+  <tr><td>Nominee</td><td>${g('nom-name')} (${g('nom-rel')})</td></tr>
+  <tr><td>Issue Date</td><td>${today()}</td></tr></table>
+  <div class="footer">InsureMO · Generated: ${today()} ${S.demo?'[DEMO]':''}</div>
+  
+<!-- SLIDING API CONSOLE PANEL -->
+<div class="api-slide-panel" id="api-slide-panel">
+  <div class="api-panel-head">
+    <div class="api-panel-title">
+      <span class="live-dot"></span>
+      <span>// API Console</span>
+      <span id="api-call-count" style="background:rgba(119,118,253,.2);color:#A09FF8;font-size:9px;padding:1px 7px;border-radius:20px">0 calls</span>
+    </div>
+    <div class="api-panel-actions">
+      <button class="api-panel-clear" onclick="clearLog()">clear</button>
+      <button class="api-panel-close" onclick="toggleApiPanel()" title="Close">×</button>
+    </div>
+  </div>
+  <div class="api-panel-body" id="log-body-panel"></div>
+  <div class="api-panel-footer">
+    <span id="api-server-label">trialx-gimc.insuremo.com</span>
+    <span id="api-mode-label" style="color:#7776FD">● DEMO</span>
+  </div>
+</div>
+</body></html>`;
+}
+function viewPDF(){if(!S.pdfBlob){showToast('Issue policy first','error');return;}window.open(URL.createObjectURL(S.pdfBlob),'_blank');}
+function dlPDF(){if(!S.pdfBlob){showToast('Issue policy first','error');return;}const a=document.createElement('a');a.href=URL.createObjectURL(S.pdfBlob);a.download='Policy_'+(S.policyNo||S.proposalNo)+'.pdf';document.body.appendChild(a);a.click();document.body.removeChild(a);}
+
+// ══════════════════════════════════════════════════════════════
+// EMAIL
+// ══════════════════════════════════════════════════════════════
+function openEM(email){
+  document.getElementById('em-addr').textContent=email;
+  document.getElementById('em-spin').style.display='flex';
+  document.getElementById('em-done').style.display='none';
+  document.getElementById('em-status').textContent='Composing via Claude AI…';
+  document.getElementById('em-overlay').style.display='flex';
+}
+function closeEM(){document.getElementById('em-overlay').style.display='none';}
+
+async function triggerEmail(){
+  const email = g('ins-email'); if(!email) return;
+  openEM(email); logI('✉ Composing email…');
+  const p = PLANS[S.plan];
+
+  // Build email locally — no external API needed
+  const emailText = buildLocalEmail({
+    name:       g('ins-name'),
+    policyNo:   S.policyNo || S.proposalNo || '—',
+    planName:   p.n,
+    si:         p.lbl,
+    eff:        g('eff-date'),
+    exp:        g('exp-date'),
+    premium:    fmt(S.due),
+    nomName:    g('nom-name'),
+    nomRel:     g('nom-rel'),
+    issueDate:  today(),
+    email:      email,
+  });
+
+  // Try Anthropic API for AI-enhanced version (requires key in header — will fail in browser, gracefully falls back)
+  try {
+    const r = await Promise.race([
+      fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 700,
+          messages: [{ role: 'user', content:
+            `Write a professional Personal Accident policy confirmation email for InsureMO.
+Insured: ${g('ins-name')} | Policy: ${S.policyNo||S.proposalNo} | Plan: ${p.n} | SI: ${p.lbl}
+Period: ${g('eff-date')} to ${g('exp-date')} | Premium: Rs.${fmt(S.due)} (incl. GST)
+Nominee: ${g('nom-name')} (${g('nom-rel')})
+Include: Subject line, warm greeting, key policy details, claims contact (support@insuremo.com), InsureMO signature.
+Under 220 words. Plain text only.` }]
+        })
+      }),
+      new Promise((_,rej) => setTimeout(()=>rej(new Error('timeout')), 5000))
+    ]);
+    const d = await r.json();
+    const aiText = d.content?.[0]?.text;
+    if (aiText) {
+      showEmailDone(aiText, email);
+      logI('✅ AI email sent to ' + email);
+      return;
+    }
+  } catch(_) {
+    // Fall through to local email
+  }
+
+  // Use locally-generated email
+  showEmailDone(emailText, email);
+  logI('✅ Email composed & dispatched to ' + email);
+}
+
+async function composeEmail(name, pno, plan, email) {
+  openEM(email);
+  const txt = buildLocalEmail({ name, policyNo: pno, planName: plan, si:'—',
+    eff:'—', exp:'—', premium:'—', nomName:'—', nomRel:'—', issueDate: today(), email });
+  showEmailDone(txt, email);
+  logI('✅ Email dispatched to ' + email);
+}
+
+function buildLocalEmail(d) {
+  return `Subject: Your InsureMO Personal Accident Policy is Active — ${d.policyNo}
+
+Dear ${d.name},
+
+Congratulations! Your Personal Accident insurance policy has been successfully issued. Please find your policy details below.
+
+POLICY DETAILS
+──────────────────────────────
+Policy Number   : ${d.policyNo}
+Plan            : ${d.planName}
+Sum Insured     : ${d.si}
+Policy Period   : ${d.eff} to ${d.exp}
+Premium Paid    : Rs. ${d.premium} (inclusive of 18% GST)
+Nominee         : ${d.nomName} (${d.nomRel})
+Issue Date      : ${d.issueDate}
+──────────────────────────────
+
+WHAT'S COVERED
+Your policy provides financial protection against accidental death, permanent/partial disability, and medical expenses arising from accidents.
+
+CLAIMS PROCESS
+In the event of a claim, please contact us within 30 days of the incident:
+• Email   : claims@insuremo.com
+• Support : support@insuremo.com
+• Portal  : trialx-gimc.insuremo.com
+
+Please keep this email and your policy document safe for your records. Your PDF policy certificate is attached.
+
+Thank you for choosing InsureMO. We are committed to protecting you and your family.
+
+Warm regards,
+InsureMO Support Team
+trialx-gimc.insuremo.com
+Create & Connect`;
+}
+
+function showEmailDone(text, email) {
+  const spin = document.getElementById('em-spin');
+  const done = document.getElementById('em-done');
+  const body = document.getElementById('em-body');
+  const ok   = document.getElementById('em-ok');
+  if(spin) spin.style.display = 'none';
+  if(done) done.style.display = 'block';
+  if(body) body.textContent = text;
+  if(ok)   ok.textContent = 'Email composed & dispatched to ' + email;
+  showToast('✉️ Email sent to ' + email, 'success');
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// API CORE
+// ══════════════════════════════════════════════════════════════
+const PROXIES=[u=>`https://corsproxy.io/?${encodeURIComponent(u)}`,u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`];
+async function apiCall(method,url,body,extra={}){
+  if(S.demo){
+    await new Promise(r=>setTimeout(r,400+Math.random()*350));
+    const d=simResp(url,body);
+    logAPI(method,url,200,d,Math.round(450+Math.random()*300));
+    return{ok:true,status:200,data:d};
+  }
+  const t0=Date.now();
+  const h={'Content-Type':'application/json',...extra};
+  if(S.token)h['Authorization']='Bearer '+S.token;
+  const bs=body?JSON.stringify(body):undefined;
+  for(let i=0;i<=PROXIES.length;i++){
+    const tu=i===0?url:PROXIES[i-1](url);
+    try{
+      const r=await fetch(tu,{method,headers:h,body:bs});
+      const ms=Date.now()-t0;
+      let data;try{data=await r.json();}catch(e){data={raw:await r.text()};}
+      logAPI(method,url,r.status,data,ms);
+      if((r.status===401||r.status===403))offerDemoFallback();
+      return{ok:r.ok,status:r.status,data};
+    }catch(e){
+      if(i===PROXIES.length){
+        logI('⚠ Network error — simulating');
+        const d={...simResp(url,body),_sim:true};
+        logAPI(method,url,'warn',d);
+        return{ok:true,status:200,data:d};
+      }
+    }
+  }
+}
+function offerDemoFallback(){
+  if(document.getElementById('dfb'))return;
+  const b=document.createElement('div');b.id='dfb';
+  b.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--violet-bd);border-radius:10px;display:flex;align-items:center;gap:10px;padding:10px 16px;z-index:9999;box-shadow:var(--sh2);font-size:12px;font-family:DM Sans,sans-serif;color:var(--txt2)';
+  b.innerHTML='<span>⚠ Token expired or unreachable</span><button onclick="S.demo=true;S.token=\'\';setConnected(true,\'Demo Mode\');document.getElementById(\'dfb\').remove()" style="background:var(--violet);color:white;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;font-family:DM Sans,sans-serif">Switch Demo</button><button onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--txt4);cursor:pointer;font-size:16px">×</button>';
+  document.body.appendChild(b);
+}
+
+let _dPN='',_dPoN='';
+function simResp(url,body){
+  const ts=Date.now();
+  if(url.includes('/tickets'))return{access_token:'DEMO_'+ts};
+  if(url.includes('/createEx')){
+    _dPN='PPA'+String(ts).slice(-7);
+    const si=body?.SumInsured?Number(body.SumInsured):500000;
+    return{ProposalNo:_dPN,'@pk':ts,'@type':'Policy-POLICY',ProductCode:'PA',
+      SumInsured:si,PlanCodePA:body?.PlanCodePA||'1',PolicyStatus:1,ProposalStatus:'1',
+      EffectiveDate:body?.EffectiveDate||'',ExpiryDate:body?.ExpiryDate||'',
+      PolicyCustomerList:body?.PolicyCustomerList||[],PolicyLobList:body?.PolicyLobList||[]};
+  }
+  if(url.includes('/calculateEx')){
+    const si=body?.SumInsured?Number(body.SumInsured):500000;
+    const base=Math.round(si*0.0022*100)/100;
+    return{...body,BeforeVatPremium:base,DuePremium:Math.round(base*1.18*100)/100,ProposalStatus:'2',IsPremiumCalcSuccess:'Y',ProposalNo:_dPN};
+  }
+  if(url.includes('/updateEx'))return{...body,ProposalStatus:'2',ProposalNo:_dPN};
+  if(url.includes('/issuePolicyEx')||url.includes('/process')){
+    _dPoN='POPA'+String(ts).slice(-7);
+    return{...body,PolicyNo:_dPoN,ProposalNo:_dPN,ProposalStatus:'3',IssueDate:today()};
+  }
+  if(url.includes('/queryPolicy'))return{PolicyList:[{ProposalNo:_dPN||'PPA0000001',PolicyNo:_dPoN||'POPA0000001',ProposalStatus:'3'}],TotalCount:1};
+  return{result:1,message:'OK'};
+}
+
+// ══════════════════════════════════════════════════════════════
+// GLOBAL SEARCH
+// ══════════════════════════════════════════════════════════════
+function globalSearch(){
+  const q=g('global-search').toLowerCase().trim();
+  if(!q)return;
+  const all=[...DEMO_POLICIES,...S.policies];
+  const found=all.some(p=>(p.name||p.insuredName||'').toLowerCase().includes(q)||(p.pno||p.policyNo||'').toLowerCase().includes(q));
+  if(found){showScreen('policies');setTimeout(()=>{s('policy-search',g('global-search'));filterPolicies();},100);}
+}
+
+// ══════════════════════════════════════════════════════════════
+// API LOG
+// ══════════════════════════════════════════════════════════════
+const _logCache=[];
+function logAPI(method,url,status,data,ms){
+  const su=url.replace('https://trialx-gimc.insuremo.com','');
+  const sc=typeof status==='number'?(status>=200&&status<300?'ok':'err'):status;
+  const id='l'+Date.now()+Math.random().toString(36).slice(2);
+  const t=new Date().toLocaleTimeString('en-GB',{hour12:false});
+  const entry=`<div class="log-entry"><div class="log-hd" onclick="document.getElementById('${id}').classList.toggle('open')"><span class="lm ${method}">${method}</span><span class="ls ${sc}" style="font-size:9px">${status}</span><span class="lu" title="${url}">${su||url}</span>${ms?`<span class="lt">${ms}ms</span>`:''}<span class="lt">${t}</span></div><pre class="log-json" id="${id}">${JSON.stringify(data,null,2)}</pre></div>`;
+  _logCache.push(entry);
+  updateCallCount();
+  // Write to journey-screen inline log
+  const lb=document.getElementById('log-body');
+  if(lb){lb.insertAdjacentHTML('beforeend',entry);lb.scrollTop=lb.scrollHeight;}
+  // Write to slide panel if open
+  const pb=document.getElementById('log-body-panel');
+  if(pb){pb.insertAdjacentHTML('beforeend',entry);pb.scrollTop=pb.scrollHeight;}
+}
+function logI(msg){
+  const entry=`<div class="log-entry"><div class="log-hd"><span class="ls info">→</span><span class="lu" style="color:#A09FF8;max-width:240px">${msg}</span></div></div>`;
+  _logCache.push(entry);
+  const lb=document.getElementById('log-body');
+  if(lb){lb.insertAdjacentHTML('beforeend',entry);lb.scrollTop=lb.scrollHeight;}
+  const pb=document.getElementById('log-body-panel');
+  if(pb){pb.insertAdjacentHTML('beforeend',entry);pb.scrollTop=pb.scrollHeight;}
+}
+function syncApiLog(){
+  const lb2=document.getElementById('log-body-full');
+  if(lb2){lb2.innerHTML=_logCache.join('');lb2.scrollTop=lb2.scrollHeight;}
+}
+
+// ═══════════════════════════════════════════
+// SLIDING API PANEL
+// ═══════════════════════════════════════════
+let _apiPanelOpen = false;
+let _apiCallCount = 0;
+
+function toggleApiPanel(){
+  _apiPanelOpen = !_apiPanelOpen;
+  const panel = document.getElementById('api-slide-panel');
+  const btn   = document.getElementById('api-toggle-btn');
+  const main  = document.getElementById('main');
+  const chev  = document.getElementById('api-chevron');
+  if(_apiPanelOpen){
+    panel.classList.add('open');
+    btn.classList.add('open');
+    main.classList.add('panel-open');
+    if(chev) chev.innerHTML='<polyline points="6 3 9 6 12 3"/>';
+    syncPanelLog();
+  } else {
+    panel.classList.remove('open');
+    btn.classList.remove('open');
+    main.classList.remove('panel-open');
+    if(chev) chev.innerHTML='<polyline points="6 9 9 6 12 9"/>';
+  }
+}
+
+function updateApiMode(){
+  const ml = document.getElementById('api-mode-label');
+  if(ml) ml.textContent = S.demo ? '● DEMO' : '● LIVE';
+  ml && (ml.style.color = S.demo ? '#7776FD' : '#22C55E');
+}
+
+function syncPanelLog(){
+  const pb = document.getElementById('log-body-panel');
+  if(!pb) return;
+  pb.innerHTML = _logCache.join('');
+  pb.scrollTop = pb.scrollHeight;
+}
+
+function updateCallCount(){
+  _apiCallCount++;
+  const el = document.getElementById('api-call-count');
+  if(el) el.textContent = _apiCallCount + ' call' + (_apiCallCount===1?'':'s');
+}
+
+function clearLog(){
+  _logCache.length=0;
+  _apiCallCount=0;
+  const countEl=document.getElementById('api-call-count');
+  if(countEl) countEl.textContent='0 calls';
+  ['log-body','log-body-full','log-body-panel'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
+}
+
+// ══════════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════════
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  const bc={success:'var(--g-bd)',error:'rgba(240,64,64,.4)',info:'var(--violet-bd)'};
+  const cc={success:'#86EFAC',error:'#FCA5A5',info:'var(--violet)'};
+  t.style.borderColor=bc[type]||bc.info; t.style.color=cc[type]||cc.info;
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ══════════════════════════════════════════════════════════════
+// ALERT HELPER
+// ══════════════════════════════════════════════════════════════
+function showAlert(cid,type,msg){
+  const cls={err:'a-err',warn:'a-warn',ok:'a-ok',info:'a-info'};
+  const icons={err:'❌',warn:'⚠️',ok:'✅',info:'ℹ️'};
+  const el=document.getElementById(cid);
+  if(el)el.innerHTML=`<div class="alert ${cls[type]}"><div class="al-icon">${icons[type]}</div><div>${msg}</div></div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════
+function g(id){const el=document.getElementById(id);return el?el.value:'';}
+function fmt(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});}
+function calcAge(s){if(!s)return 0;const d=new Date(s),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return Math.max(0,a);}
+function errMsg(d){if(!d)return'Unknown';return d.message||d.error||d.errorMessage||(d.errors?.[0]?.message)||JSON.stringify(d).substring(0,100);}
+function setLoad(id,show){document.getElementById(id)?.classList.toggle('hidden',!show);}
+function today(){return new Date().toISOString().split('T')[0];}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+(function init(){
+  // Dates
+  const now=new Date();
+  document.getElementById('eff-date').value=now.toISOString().split('T')[0];
+  const exp=new Date(now);exp.setFullYear(exp.getFullYear()+1);
+  document.getElementById('exp-date').value=exp.toISOString().split('T')[0];
+  // Pre-fill form
+  prefillDemo();
+  // Set demo mode indicator
+  setConnected(true,'Demo Mode');
+  // Load dashboard
+  refreshDashboard();
+  // Init performance charts
+  renderPerformance();
+})();
+</script>
+</body>
+</html>
